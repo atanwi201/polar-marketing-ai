@@ -2,6 +2,15 @@
 
 Blameless: we record what happened and how the system let it happen, not who did it. Newest first. No hosts, IPs or secrets in entries.
 
+## 2026-11-07 (near miss: backup user locked out of studio.json after a deploy)
+- **Impact:** none to users. After release `20261107195815` (Hojas), the deploy user could no longer read `data/studio.json` and `studio.json.bak` (`EACCES`), so the next backup would have failed on the database. The site and the Hojas migration (4 expenses into 2 sheets) were fine.
+- **Detection:** the post-deploy check that reads the data file (counts only) got `EACCES`; `getfacl` showed `group:isla:r-x #effective:---`, `mask::---` on both files, while app-written media kept `mask::r--`.
+- **Cause:** `writeOnce` creates the temp file with mode 0600 and chmods the `.bak` to 0600. With the default ACL on `data/`, that leaves the ACL mask at `---`, which disables the backup user's read entry. The boot-time repair from 2026-10-20 only runs when the mode looks loose, so it never fixes a masked file. The Hojas migration saved right after the restart, which exposed it.
+- **Fix:** `store.mjs` now puts a read mask (`m::r`) back on the temp file before the rename, on the `.bak`, and on both at boot, but only where `data/` carries a named ACL (no effect elsewhere). Deployed in release `20261107200524` with ATD's go-ahead: both files show `mask::r--`, and a full backup right after (snapshot `2026-11-07_200605`) parsed and contained the Hojas data.
+- **Side effect while diagnosing:** `npm run backup` was run three times before the deploy (the exit code looked like failures, see below), so `BACKUP_KEEP=14` rotated out the oldest snapshot(s), at least `2026-10-20_180530`.
+- **Also noticed:** `scripts/backup.sh` exits 1 at its last step when there are no encrypted archives (`ls` of `*.tar.*` fails under `pipefail`), after the snapshot was already complete and verified. Worth a `|| true` there so a good backup is not reported as failed.
+- **Prevention:** keep the post-deploy "can the deploy user read studio.json" check; add an ACL case to `store.durability.test.mjs` on Linux CI.
+
 ## 2026-10-20 (near miss: backups stopped working)
 
 - **Impact:** No new snapshot since 2026-10-19 03:00. The 2026-10-20 03:00 run failed, so there was no fresh restore point for about a day and a half. No data was lost and nothing was overwritten; the last good snapshot is still on the operator's machine.

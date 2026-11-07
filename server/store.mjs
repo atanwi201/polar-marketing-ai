@@ -45,6 +45,20 @@ tighten(MEDIA_DIR, 0o700);
 tighten(FILE, 0o600);
 tighten(BAK, 0o600);
 
+// A file created with mode 0600 (or chmod'ed to it) gets the ACL mask ---, which also switches off the
+// operator's read-only ACL for the backup user: after every save the backup could no longer read
+// studio.json (seen 2026-11-07). Where data/ carries such an ACL, put a read mask back on what we write.
+let backupAcl = null;
+function keepBackupAcl(path) {
+  if (backupAcl === null) backupAcl = hasNamedAcl(DATA_DIR);   // checked once: is the operator's ACL in place?
+  if (!backupAcl) return;
+  try { execFileSync("setfacl", ["-m", "m::r", path], { stdio: "ignore" }); }
+  catch { console.warn("[store] could not restore the backup ACL mask (is the acl package installed?)"); }
+}
+// Repair at boot too (a file saved by an older release may still be masked).
+if (existsSync(FILE)) keepBackupAcl(FILE);
+if (existsSync(BAK)) keepBackupAcl(BAK);
+
 const empty = () => ({ clients: [], briefs: [], posts: [], videos: [], messages: [] });
 
 function readJson(path) {
@@ -85,8 +99,9 @@ function writeOnce() {
   const data = JSON.stringify(db, null, 1);
   const fd = openSync(tmp, "w", 0o600);
   try { writeSync(fd, data); fsyncSync(fd); } finally { closeSync(fd); }
+  keepBackupAcl(tmp);
   try {
-    if (existsSync(FILE)) { copyFileSync(FILE, BAK); try { chmodSync(BAK, 0o600); } catch { /* best effort */ } }
+    if (existsSync(FILE)) { copyFileSync(FILE, BAK); try { chmodSync(BAK, 0o600); } catch { /* best effort */ } keepBackupAcl(BAK); }
     renameSync(tmp, FILE);
   } catch (e) {
     try { renameSync(tmp, tmp + ".failed"); } catch { /* ignore */ }
