@@ -42,6 +42,8 @@ const loyalty = await import("./loyalty.mjs");
 const { handleBookings } = await import("./bookings-routes.mjs");
 const bookings = await import("./bookings.mjs");
 const { handleExpenses } = await import("./expenses-routes.mjs");
+const { handleSheets } = await import("./sheets-routes.mjs");
+const { migrateExpenses } = await import("./sheets-migrate.mjs");
 const { handleMenu } = await import("./menu-routes.mjs");
 const menuData = await import("./menu.mjs");
 const expenses = await import("./expenses.mjs");
@@ -333,7 +335,8 @@ async function route(req, res, url) {
     return;
   }
 
-  if (await handleExpenses(req, res, url, seg, loyaltyCtx)) return;
+  if (await handleSheets(req, res, url, seg, loyaltyCtx)) return;
+  if (await handleExpenses(req, res, url, seg, loyaltyCtx)) return;  // legacy API, kept for rollback safety (Hojas replaced it)
   if (await handleMenu(req, res, url, seg, loyaltyCtx)) {
     // Turning the menu on/off or changing its dishes shows on already-built websites straight away (no rebuild).
     if (req.method === "PUT" || req.method === "PATCH") void import("./bookings-links.mjs").then((m) => m.syncAllSites(SITES_DIR)).catch(() => {});
@@ -1078,6 +1081,11 @@ server.listen(PORT, HOST, () => {
   console.log(`Polar Marketing API on http://localhost:${PORT}`);
   console.log(`  AI: ${KEYF() ? `${providerNames().join(" > ")} (first one with capacity answers)` : "No AI key in .env (GROQ_API_KEY, MISTRAL_API_KEY or OPENROUTER_API_KEY), so posts and sites wait until one is added"}`);
   console.log(`  Images: Pollinations (free, no key) · data in ${DATA_DIR} · sites in ${SITES_DIR}`);
+  // Hojas replaced the expense tracker: copy any expense not moved yet (non-destructive, see sheets-migrate.mjs).
+  try {
+    const moved = migrateExpenses();
+    if (moved.sheets || moved.rows) { console.log(`  Hojas: moved ${moved.rows} expenses into ${moved.sheets} new sheet(s)`); void save(); }
+  } catch (e) { console.error("Hojas migration failed (old expenses untouched):", e.message); }
   startScheduler();
   startVideoScheduler();
   startAssistant();

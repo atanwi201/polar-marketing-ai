@@ -4,6 +4,7 @@ import { join, resolve, sep } from "node:path";
 import { db, save, now, MEDIA_DIR, DATA_DIR } from "./store.mjs";
 import * as bookings from "./bookings.mjs";
 import * as expenses from "./expenses.mjs";
+import * as sheets from "./sheets.mjs";
 import * as menuData from "./menu.mjs";
 import * as loyalty from "./loyalty.mjs";
 
@@ -29,7 +30,7 @@ async function rmInside(root, name) {
 
 /**
  * Erase a client and everything that belongs to it: loyalty (programmes, staff tokens, customers, transactions,
- * Apple Wallet registrations and push tokens), bookings, menu, expenses, briefs, posts, videos, messages,
+ * Apple Wallet registrations and push tokens), bookings, menu, expenses, Hojas sheets (rows, chat, receipt photos), briefs, posts, videos, messages,
  * media files it owns (unless another record still uses them), sites/<slug> and data/site-src/<slug>.
  * Appends one audit line without personal data. Returns the counts.
  */
@@ -52,6 +53,7 @@ export async function eraseClient(clientId, { sitesDir = process.env.SITES_DIR, 
   counts.expenses = e.items.filter(mine).length;
   bookings.removeClientData(clientId);
   await expenses.removeClientData(clientId);
+  counts.sheetRows = await sheets.removeClientData(clientId);
   await menuData.removeClientData(clientId);
   Object.assign(counts, { loyalty: await loyalty.removeClientData(clientId) });
 

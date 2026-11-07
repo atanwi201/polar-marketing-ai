@@ -159,7 +159,7 @@ test("dictate: the recording becomes items, the total is the items plus the IGIC
   const audio = "data:audio/webm;base64," + Buffer.from("fake-webm").toString("base64");
   const r = await call("POST", `${P}/dictate`, { audio, items: [], taxRate: 0.07 });
   assert.equal(r.status, 200);
-  assert.equal(r.body.provider, "nagaai");            // the audio was transcribed
+  assert.equal(r.body.provider, "openrouter");        // the audio was transcribed (OpenRouter goes first: one account for voice)
   assert.equal(r.body.items.length, 1);
   assert.equal(r.body.items[0].name, "Tomates");
   assert.equal(r.body.items[0].priceCents, 232);     // the price of one unit

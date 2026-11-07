@@ -13,7 +13,7 @@ Paths are relative to the install directory. `DATA_DIR` defaults to `data/` (ove
 | `data/studio.json.corrupt-<ts>` | A main file that failed to parse at boot and was set aside. | `store.mjs` |
 | `data/media/` | All uploaded and generated media, flat (section 7). Dir mode 0700. | `studio`, `video`, `assistant`, `profile`, `loyalty-design`, `index.mjs saveUpload` |
 | `data/media/menu/` | Menu item photos, `<clientId>_<id>.jpg`. | `menu.mjs savePhoto` |
-| `data/receipts/` | Receipt photos of the expenses, `exp-<expenseId>.jpg`. Not public: `data/media` is served to anyone who knows the name, and a receipt is the business's money, so these are only readable through the expenses API (the owner, or the business that owns the expense). | `expenses.mjs saveReceipt` |
+| `data/receipts/` | Receipt photos: `exp-<expenseId>.jpg` (expenses, shared with the Hojas rows they moved to) and `row-<rowId>.jpg` (Hojas). Not public: `data/media` is served to anyone who knows the name, and a receipt is the business's money, so these are only readable through the expenses API (the owner, or the business that owns the expense). | `expenses.mjs saveReceipt` |
 | `data/site-src/<slug>/` | Page sources for the website chat: `<lang>.html`, `assets.json`, `versions/<ts>/<lang>.html`. | `aisite.mjs`, `siteedit.mjs` |
 | `data/erasure-audit.log` | One JSON line per erased client, no personal data (mode 0600). | `retention.mjs` |
 | `sites/<slug>/` | Published static site, `<lang>/index.html`, `images/`, `sitemap.xml`, `robots.txt`, `site.json`. | `sitebuilder.mjs` |
@@ -35,7 +35,8 @@ Top level (`store.mjs: empty()` plus lazily created sections):
   settings: { admin, ai, images, offer, limits },     // created on first use
   loyalty:  { programs, customers, txns, devices, templates, uploads },
   bookings: { configs, items },
-  expenses: { configs, items },
+  expenses: { configs, items },        // legacy: moved into Hojas (2.8), kept read-only
+  sheets:   { templates, sheets, rows, chat, history },   // Hojas
   menu:     { configs }
 }
 ```
@@ -105,6 +106,18 @@ Every card change calls `notify()`, which `index.mjs` wires to Apple and Google 
 - **The total is never typed when there are items**: it is the items plus the tax (`totalCents = items + taxCents`), the same way a Spanish receipt adds the IGIC to the base prices. With no items (a whole rent) the amount is typed. The tax is the rate on the net sum, or the exact amount a receipt prints.
 - The receipt photo of a scanned ticket is kept with the expense (in `data/receipts/`), so the business can show the original ticket again and the owner can check it. It is only reachable through the expenses API, never through the public media folder.
 
+### 2.8 `sheets`: Hojas (`sheets.mjs`, AI in `sheets-ai.mjs`, files in `sheets-io.mjs`)
+
+Spreadsheets with the columns each business needs, kept by an AI bookkeeper (chat, voice, receipt photos). Replaces the expense tracker (2.6).
+
+- `templates[]` (products the owner sells): `id`, `builtin` (`stock-kg`, `gastos` or absent), `name{es,en}`, `description{es,en}`, `instructions{es,en}` (read by the assistant on every message), `icon`, `fields[]`.
+- A field: `key` (stable, `[a-z][a-z0-9_]*`), `label{es,en}`, `type` (`text`, `number`, `quantity` + `unit`/`decimals`, `money` (cents), `date`, `select` + `options[{id,label}]`, `check`, `items` (receipt lines `{name,qty,priceCents}`), `tax` (`{rate,cents,included}`), `total` (cents; items + tax when there are items)), `required`, `hint{es,en}`, `month` (the date that splits the sheet into months), `sum`.
+- `sheets[]` (one product in one business): `id`, `clientId`, `templateId`, `name`, `icon`, `fields` (the business's own copy), `instructions`, `enabled` (owner only), `currency`, `ai{provider,model}` (owner's pin; `auto` = free-first chain), `voice{natural}`, `nextN` (row numbers), `migratedFrom` (`expenses`).
+- `rows[]`: `id`, `sheetId`, `clientId`, `n` (row number shown to the business and used by the assistant), `values{key: value}`, `photoFile`, `source` (`manual/chat/scan/voice/import/migration`), `by` (`business/owner`), `legacyId` (migrated expense), timestamps. Values of a removed column stay stored and come back if the column returns.
+- `chat[]`: `id`, `sheetId`, `clientId`, `role` (`user/assistant`), `text`, `photos` (count), `actions[{kind,ids,ns,cents}]`, `voice`, `error`, `at`. Last 200 per sheet.
+- `history[]`: undo entries `{sheetId, group, label, at, ops}`; `ops` are `remove{ids}` or `restore{rows}`. One chat turn is one group. Last 40 per sheet.
+- **Migration** (`sheets-migrate.mjs`, every boot): each business with expenses (or the tracker on) gets a "Gastos" sheet; every expense becomes a row (`legacyId`), the expense gets `movedTo` and the config `migratedTo`. Old records are never changed otherwise or deleted. The portal's old `/expenses` answers "off" once moved.
+
 ### 2.7 `menu` (`menu.mjs`)
 
 - `configs[]`: `clientId`, `enabled`, `code` (8 chars, public `/menu/<code>`), `languages` (es/en/de/fr), `currency`, `categories[]` -> `items[]` (`name{lang}`, `description{lang}`, `priceCents`, `allergens[]` from the 14 EU allergens, `photo` `/menu/img/<file>`, `available`). Caps: 30 categories, 200 items per category.
@@ -127,6 +140,7 @@ All modules mutate `db` in place (it is a plain object shared by import) and the
 | `bookings*.mjs`, `booking-mail.mjs` | `db.bookings`, `clients` | `db.bookings.*` (including the `mail` log) |
 | `expenses*.mjs` | `db.expenses`, `clients` | `db.expenses.*` |
 | `menu*.mjs` | `db.menu`, `clients` | `db.menu.*`, `data/media/menu/` |
+| `sheets*.mjs` | `db.sheets`, `clients`, `db.expenses` (migration) | `db.sheets.*`, `data/receipts/row-*`, `movedTo`/`migratedTo` marks on expenses |
 | `retention.mjs` | all sections | removes data (section 9) |
 | `declined.mjs`, `bookings-links.mjs`, `menu-links.mjs`, `ownsite.mjs` | `db` | read-only (links/sites are edited on disk, not in `db`) |
 

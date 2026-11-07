@@ -118,10 +118,15 @@ Speaking and listening, for the business dictating the items of an expense. Noth
 without a key the browser can still do the listening itself (`SpeechRecognition`), and Puter can be used
 for the voice.
 
-- **Speech to text:** NagaAI first (`POST /v1/audio/transcriptions`, multipart, model `gpt-4o-transcribe`), then Puter (`puterTranscribe`, on the owner's own allowance). The recording only travels to those two.
-- **Text to speech:** NagaAI first (`POST /v1/audio/speech`, model `gpt-4o-mini-tts`), then Puter (`puterSpeech`).
+- **OpenRouter first** when its key is set (one account): speech to text with `OPENROUTER_STT_MODELS` (default `openai/whisper-large-v3-turbo,qwen/qwen3-asr-0.6b`; OpenRouter needs $0.50+ credit for any audio and a key limit above $0), speech with `OPENROUTER_TTS_MODELS` (default `fish-audio/s2.1-pro-free:free,hexgrad/kokoro-82m`, Kokoro voice picked by language). A 401/402/403 skips straight to the next provider.
+- **Speech to text:** then NagaAI (`POST /v1/audio/transcriptions`, multipart, model `gpt-4o-transcribe`), then Puter (`puterTranscribe`, on the owner's own allowance). The recording only travels to these providers (OpenRouter, NagaAI, Puter), and only the part where someone spoke.
+- **Text to speech:** then NagaAI (`POST /v1/audio/speech`, model `gpt-4o-mini-tts`), then Puter (`puterSpeech`).
 - **Keys:** `NAGAAI_API_KEY` (optional), `NAGAAI_BASE_URL` (default `https://api.naga.ac/v1`), `NAGAAI_TRANSCRIBE_MODEL`, `NAGAAI_TTS_MODEL`, `NAGAAI_TTS_VOICE`.
 - **What is said is never a fact:** the transcript is read by the model into items, and every amount is computed by the server from the stored expenses. A failed transcription returns no items and says so.
+
+## 7.1 Hojas (`sheets-ai.mjs`)
+
+The bookkeeper answers with one JSON plan (`reply`, `add`, `update`, `delete`, `ask`); the server validates every value against the business's columns and computes every number in an answer. The owner can pin a provider and a model per sheet (`sheet.ai`): `runWithProvider` plus the `model` option of `complete()`, which every provider tries first (for photos only if it is a vision model). `auto` = the business's `aiProvider`, else the free-first chain.
 
 ## 8. How tests fake providers
 

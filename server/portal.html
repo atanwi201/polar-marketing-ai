@@ -473,6 +473,63 @@ input[type=color].inp{padding:4px;height:46px;cursor:pointer}
 .xcat{display:inline-block;background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;margin-top:8px}
 .xexp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .xexp .btn{min-height:46px}
+/* hojas (smart sheets) */
+.hj-chat{padding:14px}
+.hj-call{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 12px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 17px var(--display)}
+.hj-call svg{width:22px;height:22px}
+.hj-msgs{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;margin:0 0 12px}
+.hj-u,.hj-b{max-width:88%;padding:9px 13px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.hj-u{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-radius:18px 18px 6px 18px}
+.hj-b{align-self:flex-start;background:var(--fill);color:var(--ink);border-radius:18px 18px 18px 6px}
+.hj-b.err{color:var(--bad)}
+.hj-u svg,.hj-ph svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+.hj-ph{display:block;font-size:13px;opacity:.9;margin-bottom:2px}
+.hj-wr{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.hj-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.hj-tag{display:inline-flex;align-items:center;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:12.5px;font-weight:600;padding:3px 10px;white-space:nowrap}
+.hj-say{display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:6px 0 0;min-height:32px}
+.hj-say svg{width:15px;height:15px}
+.hj-comp{display:flex;flex-direction:column;gap:8px}
+.hj-comp textarea{width:100%;resize:none;min-height:52px}
+.hj-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hj-tools .btn{min-height:44px}
+.hj-line{display:flex;gap:8px;align-items:flex-end}
+.hj-line textarea{flex:1;min-width:0}
+.hj-send{flex:none;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.hj-send svg{width:22px;height:22px}
+.hj-send:disabled{opacity:.5}
+.hj-tools .btn{flex:1;padding-left:10px;padding-right:10px}
+.hj-tray{display:flex;gap:8px;flex-wrap:wrap}
+.hj-tray:not(:empty){margin:0 0 10px}
+.hj-tray figure{position:relative;margin:0}
+.hj-tray img{width:54px;height:66px;object-fit:cover;border-radius:10px;display:block}
+.hj-tray button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:2px solid var(--card);background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0}
+.hj-tray button svg{width:12px;height:12px}
+.hj-row.fresh{animation:hjfresh 2.6s ease-out 1}
+@keyframes hjfresh{from{box-shadow:0 0 0 3px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
+.hcall{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--bg);padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom))}
+.hc-name{font:700 18px var(--display);margin:0}
+.hc-time{margin:2px 0 0;color:var(--muted);font-variant-numeric:tabular-nums}
+.hc-mid{flex:1;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.hc-orb{--lv:0;width:156px;height:156px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),conic-gradient(from 0deg,var(--accent),var(--accent-soft),var(--accent));transform:scale(calc(1 + var(--lv) * .25));transition:transform .09s linear,filter .3s;box-shadow:0 26px 50px -26px var(--accent)}
+.hcall[data-state="thinking"] .hc-orb{animation:hcturn 2.4s linear infinite}
+.hcall[data-state="speaking"] .hc-orb{transform:none;animation:hcbreathe .9s ease-in-out infinite}
+.hcall[data-state="muted"] .hc-orb{transform:none;filter:grayscale(1) opacity(.45)}
+@keyframes hcturn{to{rotate:360deg}}
+@keyframes hcbreathe{50%{transform:scale(1.07)}}
+.hc-status{font:600 21px var(--display);margin:0;min-height:1.4em}
+.hc-cap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px;margin:0 0 14px;text-align:left}
+.hc-tray{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+.hc-tray img{width:44px;height:54px;object-fit:cover;border-radius:8px}
+.hc-ctl{display:flex;gap:12px;justify-content:center}
+.hc-btn{display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:0}
+.hc-btn .disc{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink)}
+.hc-btn svg{width:23px;height:23px}
+.hc-btn[aria-pressed="true"] .disc{background:var(--ink);color:var(--bg)}
+.hc-btn.end .disc{background:var(--bad);color:#fff}
+.hc-btn.end svg{transform:rotate(135deg)}
+.hc-btn:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){.hc-orb,.hj-row.fresh{animation:none!important;transform:none!important}}
 /* asking about the expenses */
 .xask .lh{margin:0 0 4px}
 .xask p.xaskhint{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
@@ -591,6 +648,13 @@ output.xp-total{font-weight:700;display:flex;align-items:center;background:var(-
   <symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></g></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></g></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2Z"/></g></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></g></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M18.9 13.2A7 7 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1"/><path d="M12 19v3"/></g></symbol>
 </svg>
 
 <div class="app">
@@ -669,6 +733,14 @@ output.xp-total{font-weight:700;display:flex;align-items:center;background:var(-
       <div id="xp" aria-live="polite"></div>
     </section>
 
+    <!-- Hojas -->
+    <section data-view="hojas" hidden>
+      <h1 class="page-h" id="hjH"></h1>
+      <input type="file" id="hjCam" accept="image/*" capture="environment" class="vh" tabindex="-1" aria-hidden="true">
+      <input type="file" id="hjUp" accept="image/*" multiple class="vh" tabindex="-1" aria-hidden="true">
+      <div id="hj" aria-live="polite"></div>
+    </section>
+
     <!-- Menu -->
     <section data-view="menu" hidden>
       <h1 class="page-h" id="mnH"></h1>
@@ -700,7 +772,7 @@ output.xp-total{font-weight:700;display:flex;align-items:center;background:var(-
     <button type="button" data-view-go="posts" data-grp="posts videos"><span class="pill"><span class="dot"><svg aria-hidden="true"><use href="#i-grid"/></svg><b id="nPostsBadge" hidden></b></span></span><span id="nContent"></span></button>
     <button type="button" data-view-go="web"><span class="pill"><svg aria-hidden="true"><use href="#i-globe"/></svg></span><span id="nWeb"></span></button>
     <button type="button" data-view-go="loyalty"><span class="pill"><svg aria-hidden="true"><use href="#i-card"/></svg></span><span id="nLoy"></span></button>
-    <button type="button" id="navMore" data-grp="bookings menu expenses" aria-haspopup="dialog"><span class="pill"><span class="dot"><svg aria-hidden="true"><use href="#i-more"/></svg><b id="nBkBadge" hidden></b></span></span><span id="nMore"></span></button>
+    <button type="button" id="navMore" data-grp="bookings menu expenses hojas" aria-haspopup="dialog"><span class="pill"><span class="dot"><svg aria-hidden="true"><use href="#i-more"/></svg><b id="nBkBadge" hidden></b></span></span><span id="nMore"></span></button>
   </div>
 </nav>
 
@@ -737,6 +809,24 @@ output.xp-total{font-weight:700;display:flex;align-items:center;background:var(-
   <div class="lsfoot"><div class="err" id="bsErr" role="alert" hidden></div><button type="button" class="primary" id="bsGo"></button></div>
 </div>
 <div class="back" id="xback" hidden></div>
+<div class="back" id="hback" hidden></div>
+<div class="lsheet" id="hsheet" role="dialog" aria-modal="true" aria-labelledby="hsT" hidden>
+  <div class="lshead"><b id="hsT" tabindex="-1" style="outline:none"></b><button type="button" class="pfclose" id="hsX"></button></div>
+  <div class="lsbody" id="hsBody"></div>
+  <div class="lsfoot"><div class="err" id="hsErr" role="alert" hidden></div><button type="button" class="primary" id="hsGo"></button></div>
+</div>
+<div class="hcall" id="hcall" role="dialog" aria-modal="true" aria-labelledby="hcName" data-state="listening" hidden>
+  <p class="hc-name" id="hcName"></p><p class="hc-time" id="hcTime">0:00</p>
+  <div class="hc-mid"><div class="hc-orb" id="hcOrb" aria-hidden="true"></div><p class="hc-status" id="hcStatus" aria-live="polite"></p></div>
+  <div class="hc-cap" id="hcCap"></div>
+  <div class="hc-tray" id="hcTray"></div>
+  <div class="hc-ctl">
+    <button type="button" class="hc-btn" id="hcMute" aria-pressed="false"><span class="disc"><svg aria-hidden="true"><use href="#i-micoff"/></svg></span><span id="hcL_mute"></span></button>
+    <button type="button" class="hc-btn" id="hcCam"><span class="disc"><svg aria-hidden="true"><use href="#i-camera"/></svg></span><span id="hcL_receipt"></span></button>
+    <button type="button" class="hc-btn" id="hcMain" disabled><span class="disc"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span id="hcMainL"></span></button>
+    <button type="button" class="hc-btn end" id="hcEnd"><span class="disc"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><span id="hcL_end"></span></button>
+  </div>
+</div>
 <div class="lsheet" id="xsheet" role="dialog" aria-modal="true" aria-labelledby="xsT" hidden>
   <div class="lshead"><b id="xsT" tabindex="-1" style="outline:none"></b><button type="button" class="pfclose" id="xsX"></button></div>
   <div class="lsbody" id="xsBody"></div>
@@ -877,7 +967,7 @@ const API="/api/portal/"+encodeURIComponent(token);
 let data=null, timer=null;
 const tabSel={};          // item id -> caption language
 const pending=new Set();  // post ids with an "again" request in flight
-const VIEWS=["home","posts","videos","web","loyalty","bookings","expenses","menu"];
+const VIEWS=["home","posts","videos","web","loyalty","bookings","expenses","menu","hojas"];
 // Views live in the hash as "#/posts" (not "#posts", which would jump to the element with that id).
 const hashView=()=>location.hash.replace(/^#\/?/,"");
 let view=VIEWS.includes(hashView())?hashView():"home";
@@ -965,6 +1055,7 @@ function showView(v,scrollTo){
   if(v==="bookings"&&typeof loadBookings==="function") loadBookings(BK.loaded&&Date.now()-BK.at>20000,BK.loaded);
   if(v==="expenses"&&typeof loadExpenses==="function") loadExpenses(XP.loaded&&Date.now()-XP.at>20000,XP.loaded);
   if(v==="menu"&&typeof loadMenu==="function") loadMenu(MN.loaded&&Date.now()-MN.at>20000,MN.loaded);
+  if(v==="hojas"&&typeof loadHoja==="function"){ staticHj(); loadHoja(!!HJ.data); }
   window.scrollTo(0,0);
 }
 // Content toggle (Posts | Videos) and the "More" sheet
@@ -980,6 +1071,7 @@ function moreItems(){
   const it=[["bookings","cal",tl("nav_bk")]];
   if(typeof MN!=="undefined"&&MN.enabled) it.push(["menu","utensils",tl("nav_m")]);
   if(typeof XP!=="undefined"&&XP.enabled) it.push(["expenses","receipt",tl("nav_x")]);
+  if(typeof HJ!=="undefined"&&HJ.list) for(const sh of HJ.list) it.push(["hojas:"+sh.id,"table",hjL(sh.name)]);
   return it;
 }
 function renderMore(){
@@ -1010,6 +1102,7 @@ $("#moreList").addEventListener("click",e=>{
   closeMore(false);
   if(b.dataset.more==="signout"){ fetch("/api/client-logout",{method:"POST",credentials:"same-origin"}).catch(()=>{}).then(()=>{ location.href="/login"; }); return; }
   if(b.dataset.more==="settings"){ showView("home"); const p=$("#setPanel"); p.hidden=false; $("#setBtn").setAttribute("aria-expanded","true"); window.scrollTo(0,0); $("#setBtn").focus(); }
+  else if(String(b.dataset.more).startsWith("hojas:")) hjOpen(b.dataset.more.slice(6));
   else showView(b.dataset.more);
 });
 document.addEventListener("click",e=>{
@@ -1241,6 +1334,7 @@ async function load(){
     if(first||(BK.loaded&&Date.now()-BK.at>60000)) loadBookings(true,true); // keeps the nav badge for pending bookings fresh
     if(first||(XP.loaded&&Date.now()-XP.at>60000)) loadExpenses(true,true); // shows or hides the Expenses tab
     if(first||(MN.loaded&&Date.now()-MN.at>60000)) loadMenu(true,true); // shows or hides the Menu tab
+    if(first||(HJ.listAt&&Date.now()-HJ.listAt>60000)) loadHojasList(); // shows or hides the Hojas entries
     if(first){ showView(view); if(view==="home") requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight)); }
   }catch(_){ /* keep last data; retry */ }
   timer=setTimeout(load,busyNow()?4000:30000);
@@ -1724,7 +1818,7 @@ function renderLoyalty(){
   el.innerHTML=h; el.dataset.sig=sig;
   if(had){ const n=el.querySelector("#lcq"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }
 }
-function langChanged(){ $("#loy").dataset.sig=""; staticLoy(); renderLoyalty(); if(LS.sheet) drawSheet(); bkLang(); xpLang(); if(typeof mnLang==="function") mnLang(); }
+function langChanged(){ $("#loy").dataset.sig=""; staticLoy(); renderLoyalty(); if(LS.sheet) drawSheet(); bkLang(); xpLang(); if(typeof mnLang==="function") mnLang(); if(typeof hjLang==="function") hjLang(); }
 function staticLoy(){ const a=$("#loyH"),b=$("#nLoy"); if(a) a.textContent=tl("l_h"); if(b) b.textContent=tl("nav_loy"); $("#lsX").textContent=tl("l_close"); }
 
 // ----- sheets (create, design, rules, customer) -----
@@ -2619,6 +2713,411 @@ document.addEventListener("click",e=>{
   if(a==="delloc"){ if(D.locations.length>1) D.locations.splice(+b.dataset.i,1); return redraw(); }
 });
 staticXp();
+
+// ---------- hojas: smart sheets the bookkeeper keeps (chat, voice, receipt photos) ----------
+// Server: server/sheets-routes.mjs (/api/portal/<token>/sheets). Numbers in answers come from the server.
+const HJT={
+  es:{h:"Hojas",loading:"Cargando tu hoja…",err:"No hemos podido cargar tu hoja.",chat_ph:"Cuéntame qué has comprado, o pregunta",send:"Enviar",cam:"Foto",up:"Subir",mic:"Dictar",stop:"Parar",call:"Llamar al asistente",
+    hello:"Cuéntame lo que compras o gastas, mándame la foto del albarán o del ticket, o llámame. Yo lo apunto en tu hoja.",writing:"Apuntando…",
+    total:"Este mes",rows1:"1 fila",rows:"{n} filas",none:"Todavía no hay nada este mes.",none_p:"Dímelo en el chat o añade una fila a mano.",
+    add:"Añadir a mano",undo:"Deshacer",undone:"Deshecho: {x}",exp:"Descargar {m}",xlsx:"Excel",csv:"CSV",month:"Mes",prev:"Mes anterior",next:"Mes siguiente",
+    added:"Añadida",updated:"Cambiada",deleted:"Borrada",row:"fila",rowsw:"filas",listen:"Escuchar",
+    edit_t:"Fila {n}",new_t:"Nueva fila",save:"Guardar",saved:"Guardado",del:"Borrar esta fila",deleted_t:"Fila borrada. Puedes deshacerlo.",photo:"Ver la foto",
+    listening:"Te escucho",thinking:"Apuntando",speaking:"Hablando",muted:"Silenciado",mute:"Silenciar",unmute:"Activar",receipt:"Ticket",done:"Enviar",skip:"Saltar",end:"Colgar",
+    call_hi:"Dime lo que has comprado o pregúntame. Te escucho hasta que cuelgues.",mic_err:"No podemos usar el micrófono. Permítelo en el navegador.",heard_none:"No te he oído. Prueba otra vez un poco más cerca.",
+    yes:"Sí",no:"No",lines:"{n} artículos",photo_sent:"Foto del ticket",max6:"Hasta 6 fotos por mensaje",img_err:"No hemos podido abrir esa foto."},
+  en:{h:"Sheets",loading:"Loading your sheet…",err:"We could not load your sheet.",chat_ph:"Tell me what you bought, or ask",send:"Send",cam:"Photo",up:"Upload",mic:"Dictate",stop:"Stop",call:"Call the assistant",
+    hello:"Tell me what you buy or spend, send me a photo of the delivery note or receipt, or call me. I'll write it in your sheet.",writing:"Writing it down…",
+    total:"This month",rows1:"1 row",rows:"{n} rows",none:"Nothing here this month yet.",none_p:"Tell me in the chat or add a row by hand.",
+    add:"Add by hand",undo:"Undo",undone:"Undone: {x}",exp:"Download {m}",xlsx:"Excel",csv:"CSV",month:"Month",prev:"Previous month",next:"Next month",
+    added:"Added",updated:"Changed",deleted:"Removed",row:"row",rowsw:"rows",listen:"Listen",
+    edit_t:"Row {n}",new_t:"New row",save:"Save",saved:"Saved",del:"Delete this row",deleted_t:"Row deleted. You can undo it.",photo:"See the photo",
+    listening:"Listening",thinking:"Writing it down",speaking:"Speaking",muted:"Muted",mute:"Mute",unmute:"Unmute",receipt:"Receipt",done:"Send",skip:"Skip",end:"Hang up",
+    call_hi:"Tell me what you bought or ask me. I'll keep listening until you hang up.",mic_err:"We can't use the microphone. Allow it in your browser.",heard_none:"I didn't hear you. Try again a little closer.",
+    yes:"Yes",no:"No",lines:"{n} items",photo_sent:"Receipt photo",max6:"Up to 6 photos per message",img_err:"We could not open that photo."},
+};
+const ht=(k,v)=>{ let s=(HJT[lang]&&HJT[lang][k])||HJT.es[k]||k; if(v) for(const x in v) s=s.split("{"+x+"}").join(String(v[x])); return s; };
+const HJ={list:null,listAt:0,id:"",data:null,month:xpLocalMonth(),loading:false,err:"",seq:0,sending:false,atts:[],fresh:new Set(),edit:null,heardLang:"",voice:false,rec:null};
+async function hapi(method,path,body){
+  const r=await fetch(API+"/sheets"+path,{method,headers:{"x-lang":lang,...(body?{"content-type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+  let d={}; try{d=await r.json();}catch(_){}
+  if(!r.ok){ const e=new Error(d.error||t("generic")); e.code=d.code||""; throw e; }
+  return d;
+}
+const hjSheet=()=>(HJ.data&&HJ.data.sheet)||(HJ.list||[]).find(s=>s.id===HJ.id)||null;
+const hjL=o=>(o&&(o[lang]||o.es))||"";
+// Decimals the way the business writes them (12,5 in Spanish); the server reads either.
+const hjDec=v=>lang==="es"?String(v).replace(".",","):String(v);
+const hjNum=n=>new Intl.NumberFormat(T[lang].locale,{maximumFractionDigits:3}).format(n);
+const hjMoney=c=>{ const cur=(hjSheet()&&hjSheet().currency)||"EUR"; try{ return new Intl.NumberFormat(T[lang].locale,{style:"currency",currency:cur}).format((c||0)/100); }catch(_){ return ((c||0)/100).toFixed(2)+" "+cur; } };
+function hjShow(f,v){
+  if(v===null||v===undefined||v==="") return "";
+  switch(f.type){
+    case "money": case "total": return hjMoney(v);
+    case "quantity": return hjNum(v)+(f.unit?" "+f.unit:"");
+    case "number": return hjNum(v);
+    case "date": return xpDate(v);
+    case "select": { const o=(f.options||[]).find(x=>x.id===v); return o?hjL(o.label):String(v); }
+    case "check": return v?ht("yes"):ht("no");
+    case "items": return Array.isArray(v)?ht("lines",{n:v.length}):"";
+    case "tax": return v&&v.cents!=null?hjMoney(v.cents):"";
+    default: return String(v);
+  }
+}
+async function loadHojasList(){
+  try{ const d=await hapi("GET",""); HJ.list=d.sheets||[]; HJ.voice=!!d.voice; }catch(_){ if(!HJ.list) HJ.list=[]; }
+  HJ.listAt=Date.now();
+  if(HJ.id&&!HJ.list.some(s=>s.id===HJ.id)){ HJ.id=""; HJ.data=null; }
+  if(!HJ.id&&HJ.list[0]) HJ.id=HJ.list[0].id;
+  renderMore(); staticHj();
+  if(view==="hojas"){ if(!HJ.list.length) showView("home"); else if(!HJ.data) loadHoja(); }
+}
+async function loadHoja(silent){
+  if(!HJ.id){ if(!HJ.list) await loadHojasList(); if(!HJ.id) return renderHoja(); }
+  const my=++HJ.seq; HJ.loading=true; if(!silent) renderHoja();
+  try{
+    const d=await hapi("GET","/sheets/"+encodeURIComponent(HJ.id)+"?month="+encodeURIComponent(HJ.month));
+    if(my!==HJ.seq) return; HJ.data=d; HJ.err="";
+  }catch(e){ if(my!==HJ.seq) return; HJ.err=errMsg(e); if(e.code==="disabled") loadHojasList(); }
+  HJ.loading=false; renderHoja();
+}
+function hjOpen(id){ if(HJ.id!==id){ HJ.id=id; HJ.data=null; HJ.fresh=new Set(); } showView("hojas"); }
+function staticHj(){ const a=$("#hjH"); if(a){ const s=hjSheet(); a.textContent=s?hjL(s.name):ht("h"); } }
+function hjLang(){ staticHj(); const el=$("#hj"); if(el) el.dataset.sig=""; renderHoja(); if(HJ.edit) drawHjSheet(); }
+// What a row card shows: a title, the main amount, and the rest as one line.
+function hjCardParts(sh,r){
+  const f=sh.fields, main=(HJ.data&&HJ.data.summary&&HJ.data.summary.main)||"";
+  const titleF=f.find(x=>x.type==="text"&&x.required)||f.find(x=>x.type==="text")||f.find(x=>x.type==="select");
+  const title=titleF?hjShow(titleF,r.values[titleF.key]):"";
+  const meta=f.filter(x=>x!==titleF&&x.key!==main&&x.type!=="tax").map(x=>hjShow(x,r.values[x.key])).filter(Boolean).join(" · ");
+  return {title:title||("#"+r.n),amount:main?hjShow(f.find(x=>x.key===main),r.values[main]):"",meta};
+}
+function hjMsgHtml(m){
+  if(m.role==="user"){
+    const ph=m.photos?`<span class="hj-ph">${icon("camera")}${esc(ht("photo_sent"))}${m.photos>1?" ×"+m.photos:""}</span>`:"";
+    return `<div class="hj-u">${m.voice?icon("mic"):""}${ph}${esc(m.text||"")}</div>`;
+  }
+  const tags=(m.actions||[]).map(a=>`<span class="hj-tag">${esc(ht(a.kind))} ${esc((a.ns||[]).length>1?ht("rowsw"):ht("row"))} ${esc((a.ns||[]).join(", "))}${a.cents!=null&&a.kind!=="deleted"?" · "+esc(hjMoney(a.cents)):""}</span>`).join("");
+  return `<div class="hj-b${m.error?" err":""}">${esc(m.text||"")}${tags?`<div class="hj-tags">${tags}</div>`:""}${!m.error&&m.text?`<button type="button" class="hj-say" data-hj="say" data-id="${esc(m.id)}">${icon("speaker")}${esc(ht("listen"))}</button>`:""}</div>`;
+}
+function renderHoja(){
+  const el=$("#hj"); if(!el) return; let h="";
+  const list=HJ.list||[];
+  if(!HJ.data&&HJ.err) h=`<div class="card empty">${esc(HJ.err)}<div><button type="button" class="btn blue" data-hj="retry" style="margin-top:12px">${esc(tl("l_retry"))}</button></div></div>`;
+  else if(!HJ.data) h=`<div class="card empty"><span class="spin" aria-hidden="true"></span><div style="margin-top:8px">${esc(ht("loading"))}</div></div>`;
+  else {
+    const d=HJ.data, sh=d.sheet, S=d.summary||{count:0,sums:{}};
+    if(list.length>1) h+=`<div class="xchips"><div class="seg" role="group">${list.map(s=>`<button type="button" data-hj="pick" data-id="${esc(s.id)}" aria-pressed="${s.id===HJ.id}">${esc(hjL(s.name))}</button>`).join("")}</div></div>`;
+    const msgs=(d.chat||[]).slice(-20);
+    h+=`<div class="card hj-chat">
+      <button type="button" class="hj-call" data-hj="call">${icon("phone")}${esc(ht("call"))}</button>
+      <div class="hj-msgs" id="hjMsgs">${msgs.length?msgs.map(hjMsgHtml).join(""):`<div class="hj-b">${esc(ht("hello"))}</div>`}${HJ.sending?`<div class="hj-b hj-wr"><span class="spin" aria-hidden="true"></span> ${esc(ht("writing"))}</div>`:""}</div>
+      <div class="hj-tray" id="hjTray">${HJ.atts.map((a,i)=>`<figure><img src="${esc(a)}" alt=""><button type="button" data-hj="rmatt" data-i="${i}" aria-label="${esc(tl("l_close"))}">${icon("x")}</button></figure>`).join("")}</div>
+      <form class="hj-comp" data-hjf><div class="hj-line"><textarea class="inp" id="hjText" rows="2" maxlength="2000" placeholder="${esc(ht("chat_ph"))}" aria-label="${esc(ht("chat_ph"))}"></textarea><button type="submit" class="hj-send" aria-label="${esc(ht("send"))}"${HJ.sending?" disabled":""}>${icon("send")}</button></div>
+      <div class="hj-tools"><button type="button" class="btn" data-hj="cam">${icon("camera")}${esc(ht("cam"))}</button><button type="button" class="btn" data-hj="up">${icon("image")}${esc(ht("up"))}</button><button type="button" class="btn${HJ.rec?" bad":""}" data-hj="mic">${icon(HJ.rec?"stop":"mic")}${esc(HJ.rec?ht("stop"):ht("mic"))}</button></div></form></div>`;
+    const ms=[...new Set([...(d.months||[]),HJ.month])].sort().reverse();
+    h+=`<div class="xmonth"><button type="button" class="bk-x" data-hj="mprev" aria-label="${esc(ht("prev"))}">${icon("chev-l")}</button>
+      <select class="inp" data-hj="month" aria-label="${esc(ht("month"))}">${ms.map(m=>`<option value="${esc(m)}"${m===HJ.month?" selected":""}>${esc(xpMonthName(m))}</option>`).join("")}</select>
+      <button type="button" class="bk-x" data-hj="mnext" aria-label="${esc(ht("next"))}">${icon("chev-r")}</button></div>`;
+    const sums=sh.fields.filter(f=>f.key in (S.sums||{}));
+    const big=sums.find(f=>f.key===S.main)||sums[0];
+    h+=`<div class="card xtotal"><div class="lbl">${esc(ht("total"))} · ${esc(xpMonthName(HJ.month))}</div><div class="big">${big?esc(hjShow(big,S.sums[big.key])):S.count}</div><div class="cnt">${esc(S.count===1?ht("rows1"):ht("rows",{n:S.count}))}${sums.filter(f=>f!==big).map(f=>" · "+esc(hjL(f.label))+": "+esc(hjShow(f,S.sums[f.key]))).join("")}</div></div>`;
+    if(!d.rows.length) h+=`<div class="card empty"><b style="display:block;color:var(--ink);margin-bottom:4px">${esc(ht("none"))}</b>${esc(ht("none_p"))}</div>`;
+    else h+=d.rows.map(r=>{ const p=hjCardParts(sh,r); return `<button type="button" class="card xcard hj-row${HJ.fresh.has(r.id)?" fresh":""}" data-hj="edit" data-id="${esc(r.id)}"><div class="xtop"><div class="xs">${esc(p.title)}</div><div class="xa">${esc(p.amount)}</div></div><div class="xm"><span>${esc(p.meta)}</span>${r.hasPhoto?icon("receipt"):""}</div></button>`; }).join("");
+    const q="month="+encodeURIComponent(HJ.month);
+    h+=`<div class="card"><div class="xexp"><button type="button" class="btn" data-hj="add">${icon("plus")}${esc(ht("add"))}</button>${d.undo?`<button type="button" class="btn" data-hj="undo">${icon("undo")}${esc(ht("undo"))}</button>`:"<span></span>"}</div>
+      <h3 class="lh">${esc(ht("exp",{m:xpMonthName(HJ.month)}))}</h3><div class="xexp" style="margin-bottom:0">
+      <a class="btn" download href="${esc(API)}/sheets/${esc(encodeURIComponent(HJ.id))}/export?format=xlsx&${q}">${icon("down")}${esc(ht("xlsx"))}</a><a class="btn" download href="${esc(API)}/sheets/${esc(encodeURIComponent(HJ.id))}/export?format=csv&${q}">${icon("down")}${esc(ht("csv"))}</a></div></div>`;
+  }
+  const keep=$("#hjText"), typed=keep?keep.value:"";
+  const sig=lang+h; if(el.dataset.sig===sig) return;
+  el.innerHTML=h; el.dataset.sig=sig;
+  const ta=$("#hjText"); if(ta&&typed) ta.value=typed;
+  const box=$("#hjMsgs"); if(box) box.scrollTop=box.scrollHeight;
+}
+// Photos: made smaller in the phone before they travel (sharp enough to read, fast to send).
+async function hjJpeg(file){
+  let img;
+  try{ img=await createImageBitmap(file,{imageOrientation:"from-image"}); }
+  catch(_){ img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error("img")); i.src=URL.createObjectURL(file); }); }
+  const w=img.width||img.naturalWidth, h=img.height||img.naturalHeight, k=Math.min(1,1600/Math.max(w,h));
+  const c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.82);
+}
+async function hjAddFiles(files){
+  for(const f of files){
+    if(!f||!/^image\//.test(f.type)) continue;
+    if(HJ.atts.length>=6){ toast(ht("max6")); break; }
+    try{ HJ.atts.push(await hjJpeg(f)); }catch(_){ toast(ht("img_err")); }
+  }
+  renderHoja(); hcTray();
+  if(HV.on&&HJ.atts.length) hvReply("",ht("photo_sent"));
+}
+// One chat turn. Returns the reply message (with .error when it failed).
+async function hjSend(text,opts){
+  const voice=!!(opts&&opts.voice), images=HJ.atts.splice(0);
+  text=String(text||"").trim();
+  if(HJ.sending||(!text&&!images.length)){ if(images.length) HJ.atts=images; return null; }
+  HJ.sending=true;
+  const d0=HJ.data; if(d0){ d0.chat=[...(d0.chat||[]),{id:"local"+Date.now(),role:"user",text,photos:images.length,voice,actions:[]}]; }
+  renderHoja(); hcTray();
+  let reply=null;
+  try{
+    const d=await hapi("POST","/sheets/"+encodeURIComponent(HJ.id)+"/chat",{text,images,voice,lang:HJ.heardLang||lang});
+    reply=d.reply;
+    if(HJ.data){ HJ.data.chat=[...(HJ.data.chat||[]).filter(m=>!String(m.id).startsWith("local")),d.user,d.reply]; HJ.data.undo=d.undo||HJ.data.undo; }
+    HJ.fresh=new Set((reply.actions||[]).filter(a=>a.kind!=="deleted").flatMap(a=>a.ids||[]));
+    setTimeout(()=>{ HJ.fresh.clear(); },3000);
+  }catch(e){
+    reply={id:"err"+Date.now(),role:"assistant",text:errMsg(e),error:true,actions:[]};
+    if(HJ.data) HJ.data.chat=[...(HJ.data.chat||[]),reply];
+    if(images.length&&!HJ.atts.length) HJ.atts=images;
+  }
+  HJ.sending=false;
+  await loadHoja(true);
+  return reply;
+}
+// Dictation: tap to record, tap to stop; the words land in the box.
+async function hjDictate(){
+  if(HJ.rec){ const r=HJ.rec; HJ.rec=null; renderHoja(); r.stop(); return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast(ht("mic_err")); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }catch(_){ toast(ht("mic_err")); return; }
+  const mr=new MediaRecorder(stream), chunks=[];
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=async()=>{
+    stream.getTracks().forEach(x=>x.stop());
+    try{
+      const d=await hapi("POST","/sheets/"+encodeURIComponent(HJ.id)+"/transcribe",{audio:await xpBlobToDataUrl(new Blob(chunks,{type:mr.mimeType||"audio/webm"})),lang});
+      if(d.language) HJ.heardLang=d.language;
+      const ta=$("#hjText");
+      if(d.text&&ta){ ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+d.text; ta.focus(); } else toast(d.error||ht("heard_none"));
+    }catch(e){ toast(errMsg(e)); }
+  };
+  mr.start(250); HJ.rec=mr; renderHoja();
+  setTimeout(()=>{ if(HJ.rec===mr){ HJ.rec=null; renderHoja(); mr.stop(); } },60000);
+}
+// ----- the row editor (bottom sheet) -----
+function openHjSheet(row){
+  const sh=hjSheet(); if(!sh) return;
+  const vals={}; for(const f of sh.fields){ const v=row?row.values[f.key]:null; vals[f.key]=v==null?"":(f.type==="money"||f.type==="total")?hjDec((v/100).toFixed(2)):(f.type==="check")?!!v:(f.type==="items"||f.type==="tax")?v:(f.type==="number"||f.type==="quantity")?hjDec(v):String(v); }
+  if(!row){ const mf=sh.fields.find(f=>f.type==="date"&&f.month)||sh.fields.find(f=>f.type==="date"); if(mf) vals[mf.key]=HJ.month===xpLocalMonth()?xpLocalDay():HJ.month+"-01"; }
+  HJ.edit={row,vals,saving:false,lastFocus:document.activeElement};
+  const b=$("#hback"), s=$("#hsheet"); b.hidden=false; s.hidden=false; document.body.style.overflow="hidden";
+  $("#hsBody").dataset.sig=""; $("#hsBody").scrollTop=0; $("#hsErr").hidden=true; drawHjSheet();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ b.classList.add("on"); s.classList.add("on"); }));
+  setTimeout(()=>$("#hsT").focus(),80);
+}
+function closeHjSheet(){
+  if(HJ.edit&&HJ.edit.saving) return;
+  const b=$("#hback"), s=$("#hsheet"); b.classList.remove("on"); s.classList.remove("on"); document.body.style.overflow="";
+  const f=HJ.edit&&HJ.edit.lastFocus; HJ.edit=null;
+  setTimeout(()=>{ if(!HJ.edit){ b.hidden=true; s.hidden=true; } },230); if(f&&f.focus) f.focus();
+}
+function drawHjSheet(){
+  const E=HJ.edit, sh=hjSheet(); if(!E||!sh) return;
+  $("#hsT").textContent=E.row?ht("edit_t",{n:E.row.n}):ht("new_t"); $("#hsX").textContent=tl("l_close"); $("#hsGo").textContent=ht("save");
+  $("#hsGo").disabled=E.saving;
+  let h=sh.fields.map(f=>{
+    const id="hf_"+f.key, lab=esc(hjL(f.label))+(f.unit?" ("+esc(f.unit)+")":"")+(f.required?" *":""), v=E.vals[f.key];
+    if(f.type==="items"||f.type==="tax") return v&&(Array.isArray(v)?v.length:v.cents!=null)?`<div class="fld"><span>${lab}</span><div class="muted">${esc(hjShow(f,v))}</div></div>`:"";
+    if(f.type==="check") return `<label class="row" style="gap:10px;margin:0 0 12px"><input type="checkbox" data-hf="${esc(f.key)}"${v?" checked":""}><span>${lab}</span></label>`;
+    if(f.type==="select") return `<label class="fld" for="${id}"><span>${lab}</span><select class="inp" id="${id}" data-hf="${esc(f.key)}"><option value=""></option>${(f.options||[]).map(o=>`<option value="${esc(o.id)}"${o.id===v?" selected":""}>${esc(hjL(o.label))}</option>`).join("")}</select></label>`;
+    const type=f.type==="date"?"date":"text", mode=["number","quantity","money","total"].includes(f.type)?' inputmode="decimal"':"";
+    return `<label class="fld" for="${id}"><span>${lab}</span><input class="inp" id="${id}" type="${type}"${mode} data-hf="${esc(f.key)}" value="${esc(v)}"></label>`;
+  }).join("");
+  if(E.row&&E.row.hasPhoto) h+=`<a class="btn" style="width:100%;margin:0 0 10px" target="_blank" rel="noopener" href="${esc(API)}/sheets/${esc(encodeURIComponent(HJ.id))}/photo/${esc(encodeURIComponent(E.row.id))}">${icon("receipt")}${esc(ht("photo"))}</a>`;
+  if(E.row) h+=`<button type="button" class="btn bad" style="width:100%" data-hs="del">${icon("trash")}${esc(ht("del"))}</button>`;
+  const b=$("#hsBody"); const sig=lang+h; if(b.dataset.sig!==sig){ b.innerHTML=h; b.dataset.sig=sig; }
+}
+async function saveHjSheet(){
+  const E=HJ.edit, sh=hjSheet(); if(!E||!sh||E.saving) return;
+  $$("#hsBody [data-hf]").forEach(i=>{ E.vals[i.dataset.hf]=i.type==="checkbox"?i.checked:i.value; });
+  const values={}; for(const f of sh.fields) if(f.type!=="items"&&f.type!=="tax") values[f.key]=E.vals[f.key];
+  E.saving=true; $("#hsErr").hidden=true; drawHjSheet();
+  try{
+    const path="/sheets/"+encodeURIComponent(HJ.id)+"/rows"+(E.row?"/"+encodeURIComponent(E.row.id):"");
+    const r=await hapi(E.row?"PATCH":"POST",path,{values});
+    E.saving=false; closeHjSheet(); toast(ht("saved")); HJ.fresh=new Set([r.id]); setTimeout(()=>HJ.fresh.clear(),3000); loadHoja(true);
+  }catch(e){ E.saving=false; const er=$("#hsErr"); er.textContent=errMsg(e); er.hidden=false; drawHjSheet(); }
+}
+// ----- reading replies aloud: the natural voice from the server, else the phone's own -----
+const HS={audio:new Audio(),done:null};
+function hsUnlock(){ try{ HS.audio.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; HS.audio.play().catch(()=>{}); }catch(_){} }
+function hsStop(){ try{ HS.audio.pause(); }catch(_){} if(window.speechSynthesis) speechSynthesis.cancel(); if(HS.done) HS.done(); }
+function hsSay(text){
+  hsStop();
+  return new Promise(ok=>{
+    let done=false; const fin=()=>{ if(done) return; done=true; HS.audio.onended=HS.audio.onerror=null; HS.done=null; ok(); };
+    HS.done=fin;
+    const L=HJ.heardLang||lang;
+    const device=()=>{ if(done) return; if(!window.speechSynthesis) return fin(); const u=new SpeechSynthesisUtterance(text); u.lang=L==="en"?"en-GB":"es-ES"; u.onend=u.onerror=fin; speechSynthesis.speak(u); };
+    const sh=hjSheet(); if(sh&&sh.voice&&sh.voice.natural===false) return device();
+    HS.audio.onended=fin; HS.audio.onerror=device;
+    HS.audio.src=API+"/sheets/"+encodeURIComponent(HJ.id)+"/speech?lang="+encodeURIComponent(L)+"&text="+encodeURIComponent(String(text).slice(0,1000));
+    HS.audio.play().catch(device);
+  });
+}
+// ----- the call: hands-free and continuous; talk over a reply to interrupt it -----
+const HV={on:false,stream:null,ctx:null,an:null,buf:null,timer:0,rec:null,chunks:[],mode:"idle",noise:0.008,loud:0,quiet:0,heard:false,start:0,barge:0,muted:false,clock:0,wake:null};
+function hvRecStart(){
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
+  const mr=new MediaRecorder(HV.stream,mime?{mimeType:mime}:undefined); HV.chunks=[];
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) HV.chunks.push(e.data); };
+  mr.start(250); HV.rec=mr;
+}
+function hvRecCancel(){ const r=HV.rec; HV.rec=null; if(r&&r.state!=="inactive"){ r.onstop=null; try{ r.stop(); }catch(_){} } }
+function hvRecStop(){ return new Promise(ok=>{ const r=HV.rec; HV.rec=null; if(!r||r.state==="inactive") return ok(null); r.onstop=()=>ok(new Blob(HV.chunks,{type:r.mimeType||"audio/webm"})); try{ r.stop(); }catch(_){ ok(null); } }); }
+function hvState(s){
+  HV.mode=s==="hearing"?"listening":HV.mode;
+  const c=$("#hcall"); if(!c) return; c.dataset.state=s;
+  $("#hcStatus").textContent=ht(s==="hearing"?"listening":s);
+  const m=$("#hcMain"); m.disabled=!(s==="hearing"||s==="speaking");
+  $("#hcMainL").textContent=s==="speaking"?ht("skip"):ht("done");
+}
+function hvListen(already){
+  if(!HV.on||HV.muted) return;
+  hvRecCancel(); HV.mode="listening"; HV.loud=already?200:0; HV.quiet=0; HV.heard=!!already; HV.start=performance.now();
+  hvRecStart(); hvState(already?"hearing":"listening");
+}
+function hvTick(){
+  if(!HV.on) return;
+  HV.an.getFloatTimeDomainData(HV.buf); let s=0; for(let i=0;i<HV.buf.length;i++) s+=HV.buf[i]*HV.buf[i];
+  const rms=Math.sqrt(s/HV.buf.length);
+  const orb=$("#hcOrb"); if(orb) orb.style.setProperty("--lv",HV.muted?0:Math.min(1,rms*12).toFixed(3));
+  if(HV.mode==="speaking"){
+    const bar=Math.max(0.06,HV.noise*7);   // stricter than normal, so the reply itself does not count
+    HV.barge=rms>bar?HV.barge+50:Math.max(0,HV.barge-50);
+    if(HV.barge>=400){ hsStop(); hvListen(true); }
+    return;
+  }
+  if(HV.mode!=="listening") return;
+  const th=Math.max(0.014,HV.noise*3.2);
+  if(rms>th){ HV.loud+=50; HV.quiet=0; if(!HV.heard&&HV.loud>=200){ HV.heard=true; hvState("hearing"); } }
+  else if(!HV.heard){ HV.loud=Math.max(0,HV.loud-25); HV.noise=HV.noise*0.96+rms*0.04; }
+  else HV.quiet+=50;
+  const el=performance.now()-HV.start;
+  if(HV.heard&&(HV.quiet>=1000||el>60000)) hvFinish();
+  else if(!HV.heard&&el>20000) hvListen(false);
+}
+function hvBeep(notes,vol){
+  if(!HV.ctx) return; const t0=HV.ctx.currentTime;
+  notes.forEach((f,i)=>{ const o=HV.ctx.createOscillator(), g=HV.ctx.createGain(); o.frequency.value=f; const t=t0+i*0.12;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||0.08,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g).connect(HV.ctx.destination); o.start(t); o.stop(t+0.18); });
+}
+async function hvFinish(){
+  if(HV.mode!=="listening") return;
+  const had=HV.heard; HV.mode="processing";
+  const blob=await hvRecStop();
+  if(!had||!blob) return hvListen(false);
+  hvState("thinking"); hvBeep([660],0.05);
+  let text="";
+  try{
+    const d=await hapi("POST","/sheets/"+encodeURIComponent(HJ.id)+"/transcribe",{audio:await xpBlobToDataUrl(blob),lang});
+    text=String(d.text||"").replace(/\([^)]*\)/g,"").trim();
+    if(d.language) HJ.heardLang=d.language;
+    if(!text&&d.error) hcCaption(null,{role:"assistant",text:d.error,error:true});
+  }catch(e){ hcCaption(null,{role:"assistant",text:errMsg(e),error:true}); }
+  if(!HV.on) return;
+  if(!text) return hvListen(false);
+  await hvReply(text,text);
+}
+async function hvReply(text,caption){
+  if(!HV.muted){ hvRecCancel(); HV.mode="processing"; hvState("thinking"); }
+  hcCaption(caption);
+  const reply=await hjSend(text,{voice:true});
+  if(!HV.on) return;
+  hcCaption(caption,reply);
+  if(reply&&reply.text&&!reply.error){
+    if(!HV.muted){ HV.mode="speaking"; HV.barge=0; hvState("speaking"); }
+    await hsSay(reply.text);
+    if(!HV.on) return;
+    if(HV.mode==="speaking") hvListen(false);
+  } else if(!HV.muted) hvListen(false);
+}
+function hcCaption(userText,reply){
+  const box=$("#hcCap"); if(!box) return;
+  box.innerHTML=(userText?`<div class="hj-u">${esc(userText)}</div>`:"")+(reply?hjMsgHtml(Object.assign({},reply,{id:""})).replace(/<button[^>]*data-hj="say"[\s\S]*?<\/button>/,""):"");
+}
+function hcTray(){ const el=$("#hcTray"); if(el) el.innerHTML=HJ.atts.map(a=>`<img src="${esc(a)}" alt="">`).join(""); }
+async function startCall(){
+  if(!navigator.mediaDevices||!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){ toast(ht("mic_err")); return; }
+  hsUnlock();
+  try{ HV.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}); }
+  catch(_){ toast(ht("mic_err")); return; }
+  const Ctx=window.AudioContext||window.webkitAudioContext; HV.ctx=new Ctx(); try{ await HV.ctx.resume(); }catch(_){}
+  const src=HV.ctx.createMediaStreamSource(HV.stream); HV.an=HV.ctx.createAnalyser(); HV.an.fftSize=1024; src.connect(HV.an); HV.buf=new Float32Array(HV.an.fftSize);
+  HV.on=true; HV.muted=false; HV.noise=0.008;
+  const c=$("#hcall"); c.hidden=false; document.body.style.overflow="hidden";
+  $("#hcName").textContent=hjL(hjSheet()&&hjSheet().name)||ht("h");
+  ["mute","receipt","end"].forEach(k=>{ const b=$("#hcL_"+k); if(b) b.textContent=ht(k); });
+  $("#hcMute").setAttribute("aria-pressed","false");
+  hcCaption(null,{role:"assistant",text:ht("call_hi")}); hcTray();
+  const t0=Date.now(); const tick=()=>{ const s=Math.floor((Date.now()-t0)/1000); $("#hcTime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+  tick(); HV.clock=setInterval(tick,1000);
+  HV.timer=setInterval(hvTick,50);
+  try{ HV.wake=navigator.wakeLock?await navigator.wakeLock.request("screen"):null; }catch(_){ HV.wake=null; }
+  hvBeep([523,784]); hvListen(false);
+}
+function endCall(){
+  if(!HV.on) return;
+  hvBeep([784,523]); HV.on=false; HV.mode="idle";
+  clearInterval(HV.timer); clearInterval(HV.clock); hvRecCancel(); hsStop();
+  if(HV.stream) HV.stream.getTracks().forEach(x=>x.stop());
+  const ctx=HV.ctx; HV.ctx=null; setTimeout(()=>{ try{ ctx&&ctx.close(); }catch(_){} },400);
+  try{ HV.wake&&HV.wake.release(); }catch(_){} HV.wake=null;
+  $("#hcall").hidden=true; document.body.style.overflow="";
+}
+// ----- events -----
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-hj]"); if(!b) return;
+  const a=b.dataset.hj;
+  if(a==="retry") return loadHoja();
+  if(a==="pick") return hjOpen(b.dataset.id);
+  if(a==="call") return startCall();
+  if(a==="cam") return $("#hjCam").click();
+  if(a==="up") return $("#hjUp").click();
+  if(a==="mic") return hjDictate();
+  if(a==="rmatt"){ HJ.atts.splice(Number(b.dataset.i),1); return renderHoja(); }
+  if(a==="mprev"||a==="mnext"){ HJ.month=xpShift(HJ.month,a==="mprev"?-1:1); return loadHoja(true); }
+  if(a==="add") return openHjSheet(null);
+  if(a==="edit"){ const r=HJ.data&&HJ.data.rows.find(x=>x.id===b.dataset.id); if(r) openHjSheet(r); return; }
+  if(a==="say"){ const m=HJ.data&&HJ.data.chat.find(x=>x.id===b.dataset.id); if(m){ hsUnlock(); hsSay(m.text); } return; }
+  if(a==="undo"){ hapi("POST","/sheets/"+encodeURIComponent(HJ.id)+"/undo").then(d=>{ toast(ht("undone",{x:d.undone})); loadHoja(true); }).catch(er=>toast(errMsg(er))); }
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset&&e.target.dataset.hj==="month"){ HJ.month=e.target.value; loadHoja(true); }
+});
+document.addEventListener("submit",e=>{
+  if(!e.target.matches("[data-hjf]")) return;
+  e.preventDefault();
+  const ta=$("#hjText"), text=ta?ta.value:""; if(ta) ta.value="";
+  hjSend(text);
+});
+document.addEventListener("keydown",e=>{
+  if(e.target&&e.target.id==="hjText"&&e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer: coarse)").matches){ e.preventDefault(); e.target.form&&e.target.form.requestSubmit(); }
+  if(e.key==="Escape"&&HJ.edit) closeHjSheet();
+});
+$("#hjCam").addEventListener("change",e=>{ hjAddFiles([...e.target.files]); e.target.value=""; });
+$("#hjUp").addEventListener("change",e=>{ hjAddFiles([...e.target.files]); e.target.value=""; });
+$("#hsX").addEventListener("click",closeHjSheet);
+$("#hback").addEventListener("click",closeHjSheet);
+$("#hsGo").addEventListener("click",saveHjSheet);
+$("#hsBody").addEventListener("click",e=>{
+  if(!e.target.closest('[data-hs="del"]')||!HJ.edit||!HJ.edit.row) return;
+  const r=HJ.edit.row;
+  hapi("DELETE","/sheets/"+encodeURIComponent(HJ.id)+"/rows/"+encodeURIComponent(r.id)).then(()=>{ closeHjSheet(); toast(ht("deleted_t")); loadHoja(true); }).catch(er=>toast(errMsg(er)));
+});
+$("#hcMute").addEventListener("click",()=>{
+  HV.muted=!HV.muted; $("#hcMute").setAttribute("aria-pressed",String(HV.muted)); $("#hcL_mute").textContent=HV.muted?ht("unmute"):ht("mute");
+  if(HV.muted){ hvRecCancel(); if(HV.mode!=="speaking") HV.mode="muted"; hvState("muted"); } else if(HV.mode==="muted") hvListen(false);
+});
+$("#hcCam").addEventListener("click",()=>{ hsStop(); hvRecCancel(); HV.mode="processing"; $("#hjCam").click(); setTimeout(()=>{ if(HV.on&&HV.mode==="processing"&&!HJ.sending&&!HJ.atts.length) hvListen(false); },15000); });
+$("#hcMain").addEventListener("click",()=>{ if($("#hcall").dataset.state==="speaking") hsStop(); else hvFinish(); });
+$("#hcEnd").addEventListener("click",endCall);
+document.addEventListener("visibilitychange",()=>{ if(HV.on&&document.visibilityState==="visible"&&navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{HV.wake=w;}).catch(()=>{}); });
 
 // ---------- digital menu ----------
 Object.assign(T.es,{

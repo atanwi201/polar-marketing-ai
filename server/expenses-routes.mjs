@@ -57,8 +57,9 @@ async function manage(req, res, url, rest, scopeClient, ctx) {
   }
   if (!c) return out(owner ? 400 : 404, { error: "Choose a business first." });
   const cfg = X.ensureConfig(c);
-  // The portal sees nothing but "off" until the owner turns the feature on.
-  if (!owner && !cfg.enabled) {
+  // The portal sees nothing but "off" until the owner turns the feature on, and again once the
+  // business's expenses have moved to Hojas (sheets-migrate.mjs): the old screen then hides itself.
+  if (!owner && (!cfg.enabled || cfg.migratedTo)) {
     if (rest.length === 0 && m === "GET") return out(200, { config: { enabled: false } });
     return out(403, { error: "Expenses are not turned on for this business.", code: "disabled" });
   }

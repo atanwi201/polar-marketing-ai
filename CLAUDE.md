@@ -4,7 +4,7 @@ Read this first. It is the entry point for any coding agent (Claude Code, Codex,
 
 ## What this is
 
-Polar Marketing is a back office and client portal for a one-person AI marketing studio in Tenerife. Local businesses sign up, get an AI-built website, AI-written posts and vertical video ads, a loyalty card (Apple/Google Wallet), bookings, a digital menu and an expense tracker. The studio owner (ATD) runs everything from an admin dashboard; each business uses its own portal. **It is live in production with real users.**
+Polar Marketing is a back office and client portal for a one-person AI marketing studio in Tenerife. Local businesses sign up, get an AI-built website, AI-written posts and vertical video ads, a loyalty card (Apple/Google Wallet), bookings, a digital menu and Hojas (smart sheets with custom columns, kept by an AI bookkeeper by chat, voice and receipt photos; it replaced the expense tracker). The studio owner (ATD) runs everything from an admin dashboard; each business uses its own portal. **It is live in production with real users.**
 
 ## Architecture in 30 seconds
 
@@ -39,7 +39,8 @@ Video needs `ffmpeg`. Tests must pass before any deploy and before any commit th
 | `server/sitebuilder.mjs`, `aisite.mjs`, `webpage.mjs`, `siteedit.mjs`, `sitezip.mjs`, `ownsite.mjs` | client website build, sanitize, edit, zip, "own website" mode |
 | `server/loyalty*.mjs`, `wallet.mjs`, `gwallet.mjs`, `pass.mjs` | loyalty cards and wallet passes |
 | `server/bookings*.mjs`, `booking-mail.mjs` | bookings and confirmation email |
-| `server/menu*.mjs`, `expenses*.mjs` | digital menu, expense tracker |
+| `server/menu*.mjs`, `expenses*.mjs` | digital menu, expense tracker (legacy, moved into Hojas) |
+| `server/sheets*.mjs`, `src/screens/sheets*.ts(x)` | Hojas: products, sheets, rows, bookkeeper, files, migration; owner screen |
 | `server/legal.mjs`, `retention.mjs`, `declined.mjs` | privacy/legal pages, retention, approval gate |
 | `server/*.test.mjs`, `test-harness.mjs` | tests and shared harness |
 | `src/core/` | dashboard kit: UI, store, AI client, plans, types |

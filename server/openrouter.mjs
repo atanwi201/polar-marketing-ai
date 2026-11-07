@@ -95,11 +95,13 @@ function matchEnd(body, start) {
  * passing the next two as OpenRouter fallbacks each time, and cools down models that fail.
  * onDelta(text) streams the reply when given. Returns { text, model }.
  */
-async function viaOpenRouter({ key, prompt, system, tier = "default", json = false, images = [], onDelta, signal, fetchImpl = fetch, attempts = 4, maxTokens, timeoutMs, skip = [], validate }) {
+async function viaOpenRouter({ key, prompt, system, tier = "default", json = false, images = [], onDelta, signal, fetchImpl = fetch, attempts = 4, maxTokens, timeoutMs, skip = [], validate, model: preferred }) {
   // maxTokens/timeoutMs: for long outputs (a whole web page). validate(text) returns an error message
   // when a reply isn't usable (e.g. cut off), and the next model gets a try.
+  // preferred: a model the owner pinned for one business; it goes first, the free ranking follows.
   const vision = images.length > 0;
-  const ranked = rankModels(await freeModels(key, fetchImpl), tier, Date.now(), vision).filter((m) => !skip.includes(m));
+  const free = rankModels(await freeModels(key, fetchImpl), tier, Date.now(), vision).filter((m) => !skip.includes(m));
+  const ranked = preferred ? [preferred, ...free.filter((m) => m !== preferred)] : free;
   if (!ranked.length) throw new Error(`No free ${vision ? "vision " : ""}models are available on OpenRouter right now`);
   const content = vision
     ? [{ type: "text", text: prompt }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))]
@@ -333,10 +335,11 @@ export const puterConfigured = () => !!compatKey("puter");
 export const aiSettings = () => settings() ?? {};
 
 /** Puter.js (puter.ai.chat) from Node, with the owner's Puter auth token. Models: the Model box, else Puter's default. */
-async function viaPuter({ prompt, system, tier = "default", json = false, images = [], onDelta, signal, timeoutMs, validate }) {
+async function viaPuter({ prompt, system, tier = "default", json = false, images = [], onDelta, signal, timeoutMs, validate, model: preferred }) {
   const puter = await puterApi();
   const custom = (settings()?.models?.puter || process.env.PUTER_MODELS || "").split(",").map((x) => x.trim()).filter(Boolean);
-  const list = custom.length ? custom : [""];
+  const base = custom.length ? custom : [""];
+  const list = preferred ? [preferred, ...base.filter((m) => m !== preferred)] : base;
   const full = system ? `${system}\n\n${prompt}` : prompt;
   const errs = [];
   for (const model of list) {
@@ -371,10 +374,13 @@ async function viaPuter({ prompt, system, tier = "default", json = false, images
   throw new Error(`Puter: ${errs.join("; ") || "every model is cooling down"}`);
 }
 
-async function viaCompat(name, { prompt, system, tier = "default", json = false, images = [], onDelta, signal, fetchImpl = fetch, maxTokens, timeoutMs, validate }) {
+async function viaCompat(name, { prompt, system, tier = "default", json = false, images = [], onDelta, signal, fetchImpl = fetch, maxTokens, timeoutMs, validate, model: preferred }) {
   const c = COMPAT[name];
   const custom = (settings()?.models?.[name] || process.env[c.modelsEnv] || "").split(",").map((x) => x.trim()).filter(Boolean);
-  const list = images.length ? c.vision : custom.length ? custom : c.models[tier] ?? c.models.default;
+  const base = images.length ? c.vision : custom.length ? custom : c.models[tier] ?? c.models.default;
+  // A model the owner pinned for one business goes first (for photos only if it can see them).
+  const usable = preferred && (!images.length || c.vision.includes(preferred));
+  const list = usable ? [preferred, ...base.filter((m) => m !== preferred)] : base;
   const messages = [...(system ? [{ role: "system", content: system }] : []),
     { role: "user", content: images.length ? [{ type: "text", text: prompt }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))] : prompt }];
   let lastErr;

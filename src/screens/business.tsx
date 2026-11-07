@@ -13,14 +13,14 @@ import { FeedTab, AccountsEditor, SiteQrCard } from "./studio";
 import { VideosTab } from "./studio-videos";
 import { LoyaltyPanel } from "./loyalty";
 import { BookingsPanel } from "./bookings";
-import { ExpensesPanel } from "./expenses";
+import { BusinessSheets } from "./sheets";
 import { MenuPanel } from "./menu";
 import { PlanPicker, ConsentEditor, STAGE_TONE } from "./clients";
 import { invTotal } from "./billing";
 import type { Client, Invoice, Lang } from "../core/types";
 
-type Tab = "overview" | "chat" | "posts" | "videos" | "website" | "loyalty" | "bookings" | "expenses" | "menu" | "plan" | "accounts" | "details";
-const TABS: Tab[] = ["overview", "chat", "posts", "videos", "website", "loyalty", "bookings", "expenses", "menu", "plan", "accounts", "details"];
+type Tab = "overview" | "chat" | "posts" | "videos" | "website" | "loyalty" | "bookings" | "sheets" | "menu" | "plan" | "accounts" | "details";
+const TABS: Tab[] = ["overview", "chat", "posts", "videos", "website", "loyalty", "bookings", "sheets", "menu", "plan", "accounts", "details"];
 const PLATFORMS = ["instagram", "facebook", "x", "youtube", "google", "tiktok", "linkedin"];
 
 export const initials = (n: string) => {
@@ -110,7 +110,7 @@ export default function Business() {
           { id: "website", label: "Website" },
           { id: "loyalty", label: "Loyalty" },
           { id: "bookings", label: "Bookings" },
-          { id: "expenses", label: "Expenses" },
+          { id: "sheets", label: "Hojas" },
           { id: "menu", label: "Menu" },
           { id: "plan", label: "Plan & billing" },
           { id: "accounts", label: "Social accounts" },
@@ -124,7 +124,7 @@ export default function Business() {
           {tab === "website" && needsStudio(() => <Website sc={sc!} act={act} />)}
           {tab === "loyalty" && needsStudio(() => <LoyaltyPanel clientId={sc!.id} clientName={client.name} />)}
           {tab === "bookings" && needsStudio(() => <BookingsPanel clientId={sc!.id} clientName={client.name} />)}
-          {tab === "expenses" && needsStudio(() => <ExpensesPanel clientId={sc?.id ?? ""} clientName={client.name} />)}
+          {tab === "sheets" && needsStudio(() => <BusinessSheets clientId={sc?.id ?? ""} />)}
           {tab === "menu" && needsStudio(() => <MenuPanel clientId={sc?.id ?? ""} clientName={client.name} />)}
           {tab === "plan" && <PlanTab client={client} invoices={invoices.filter((i) => i.clientId === client.id)} />}
           {tab === "accounts" && needsStudio(() => <Accounts sc={sc!} data={data!} act={act} />)}
@@ -548,7 +548,7 @@ function Website({ sc, act }: { sc: SClient; act: Act }) {
           </div>
         ) : <Empty>Add their website address above and press Save.</Empty>}
         <p className="small muted" style={{ margin: 0 }}>
-          The AI website isn't built for this business. Loyalty, reservations, menu, expenses and the autopilot work as usual and link to their website.
+          The AI website isn't built for this business. Loyalty, reservations, menu, Hojas and the autopilot work as usual and link to their website.
           {site?.url ? " The AI website is kept: switch back anytime." : ""}
         </p>
       </div>
