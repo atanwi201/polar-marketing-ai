@@ -28,6 +28,13 @@ export function recordVisit(clientId, { ip, agent = "" }, at = Date.now()) {
   return true;
 }
 
+/** Is this Origin the business's own domain? Sites hosted elsewhere report their visits from there. */
+export function ownOrigin(client, origin) {
+  const host = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  const from = /^https:\/\//.test(origin ?? "") ? host(origin) : "";
+  return Boolean(from) && [client.domain, client.websiteUrl].some((u) => u && host(u) === from);
+}
+
 /** Totals for today and the last 7 and 30 days, plus one row per day for the last 30 (oldest first). */
 export function trafficSummary(clientId, at = Date.now()) {
   const mine = db.traffic?.[clientId] ?? {}, today = dayOf(at);

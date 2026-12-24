@@ -1187,7 +1187,7 @@ function renderSite(){
 let tfRange="week";
 function renderTraffic(){
   const d=data.traffic, el=$("#traffic");
-  el.hidden=!d||!(data.client.site&&data.client.site.url);
+  el.hidden=!d||!(data.client.own||d.since||(data.client.site&&data.client.site.url));
   if(el.hidden) return;
   const n=d[tfRange], days=d.days.slice(tfRange==="month"?-30:-7), max=Math.max(1,...days.map(x=>x.visits));
   const date=x=>new Date(x+"T12:00:00").toLocaleDateString(lang==="es"?"es-ES":"en-GB",{day:"numeric",month:"short"});

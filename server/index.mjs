@@ -30,7 +30,7 @@ const { qrPng, qrSvg } = await import("./qr.mjs");
 const { editSite, undoSite, versionCount } = await import("./siteedit.mjs");
 const { approval, isApproved, blockReason, usage, DEFAULT_WEEKLY } = await import("./limits.mjs");
 const { cleanOffer, publicOffer } = await import("./offer.mjs");
-const { recordVisit, trafficSummary } = await import("./traffic.mjs");
+const { recordVisit, trafficSummary, ownOrigin } = await import("./traffic.mjs");
 const { declinedClientFor, declinedPage, declinedBody } = await import("./declined.mjs");
 const { legalPage } = await import("./legal.mjs");
 const { shareItem, checkAccounts, connections, maskAccounts, mergeAccounts, publicUrl, isPublic, TARGETS } = await import("./social.mjs");
@@ -78,7 +78,7 @@ const loginTries = limiter(10, 15 * 60e3), codeTries = limiter(12, 15 * 60e3);
 // Access codes are short, so guessing is throttled three ways: per IP (failures are never wiped by a
 // success, only by time), across all IPs together, and per 3-character code prefix.
 const codeTriesAll = limiter(300, 60 * 60e3), codePrefixTries = limiter(40, 60 * 60e3);
-const signupTries = limiter(30, 36e5), portalHits = limiter(300, 60e3), authHits = limiter(60, 15 * 60e3);
+const signupTries = limiter(30, 36e5), portalHits = limiter(300, 60e3), beaconHits = limiter(60, 60e3), authHits = limiter(60, 15 * 60e3);
 // Every business gets a short access code to enter its dashboard from the landing page.
 for (const c of db.clients) if (c.siteEdit?.status === "working") c.siteEdit = { status: "idle" }; // a restart mid-change
 if (db.clients.some((c) => !c.code)) { for (const c of db.clients) c.code ||= newCode(db.clients); void save(); }
@@ -264,7 +264,7 @@ const portalView = (c) => ({
   messages: portalMessages(c.id),
   profile: profileView(c),
   // Their own website is not served here, so there is nothing to count; same for a custom domain with no hits.
-  traffic: ownWebsite(c) || (/\./.test(c.domain ?? "") && !db.traffic?.[c.id]) ? null : trafficSummary(c.id),
+  traffic: (ownWebsite(c) || /\./.test(c.domain ?? "")) && !db.traffic?.[c.id] ? null : trafficSummary(c.id),
   access: { approval: approval(c), ...usage(c) },
   videos: db.videos.filter((v) => v.clientId === c.id).map(({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey }) =>
     ({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey, error: status === "failed" ? "The video couldn't be made. Try again." : undefined })),
@@ -529,6 +529,13 @@ async function route(req, res, url) {
     const c = db.clients.find((x) => x.token === seg[1]);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(PORTAL_HTML(safeToken(c?.token ?? seg[1]), c?.name ?? BRAND));
+  }
+  // Visit beacon for client sites hosted elsewhere. Public; always 204 so it tells a caller nothing.
+  if (seg[0] === "api" && seg[1] === "hit" && seg[2] && req.method === "POST") {
+    const ip = clientIp(req), c = db.clients.find((x) => x.siteSlug === seg[2]);
+    if (beaconHits.hit(ip) && c && approval(c) !== "declined" && ownOrigin(c, req.headers.origin)) recordVisit(c.id, { ip, agent: req.headers["user-agent"] });
+    res.writeHead(204);
+    return res.end();
   }
   if (seg[0] === "api" && seg[1] === "portal" && seg[2]) {
     if (!portalHits.hit(clientIp(req))) return send(res, 429, { error: "Too many requests. Wait a minute." });

@@ -37,7 +37,7 @@ test("periods add up and end today", () => {
 
 test("page hits on a client site reach their portal, without bots or the business itself", async (t) => {
   const data = mkdtempSync(join(tmpdir(), "traffic-data-")), sites = mkdtempSync(join(tmpdir(), "traffic-sites-"));
-  writeFileSync(join(data, "studio.json"), JSON.stringify({ clients: [{ id: "c1", token: "tok123456789", name: "Demo", siteSlug: "demo", site: { status: "ready", url: "/sites/demo/" } }], briefs: [], posts: [], videos: [], messages: [], settings: {} }));
+  writeFileSync(join(data, "studio.json"), JSON.stringify({ clients: [{ id: "c1", token: "tok123456789", name: "Demo", siteSlug: "demo", domain: "demo.example", site: { status: "ready", url: "/sites/demo/" } }], briefs: [], posts: [], videos: [], messages: [], settings: {} }));
   mkdirSync(join(sites, "demo"));
   writeFileSync(join(sites, "demo", "index.html"), "<p>hi</p>");
   const port = await freePort(), base = `http://127.0.0.1:${port}`;
@@ -47,6 +47,9 @@ test("page hits on a client site reach their portal, without bots or the busines
   for (const headers of [{ "user-agent": "Mozilla/5.0" }, { "user-agent": "Mozilla/5.0" }, { "user-agent": "Googlebot" }, { "user-agent": "Mozilla/5.0", cookie: "isla_client=c1.x" }]) {
     assert.equal((await fetch(`${base}/sites/demo/`, { headers })).status, 200);
   }
+  const beacon = (origin) => fetch(`${base}/api/hit/demo`, { method: "POST", headers: { origin, "user-agent": "Mozilla/5.0 (beacon)" } }).then((r) => r.status);
+  assert.equal(await beacon("https://someone-else.example"), 204);
+  assert.equal(await beacon("https://www.demo.example"), 204);
   const view = await (await fetch(`${base}/api/portal/tok123456789`)).json();
-  assert.deepEqual(view.traffic.today, { views: 2, visits: 1 });
+  assert.deepEqual(view.traffic.today, { views: 3, visits: 2 });
 });

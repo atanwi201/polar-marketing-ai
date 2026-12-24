@@ -58,6 +58,7 @@ Legend for the Auth column: **none** = public, **token** = portal token in path,
 | GET | `/p/<shareKey>` | `index.mjs` + `share.mjs` | code (share key) | none |
 | GET | `/brand/*`, `/favicon.ico`, `/apple-touch-icon*.png`, `/site.webmanifest`, `/brand/home/<file>` | `index.mjs` | none (path-whitelisted, traversal checked) | none |
 | GET/HEAD | `/media/<file>` | `index.mjs` | none; unguessable file names; served with `sandbox` CSP and `Access-Control-Allow-Origin: *` | none |
+| POST | `/api/hit/<slug>` | `index.mjs` + `traffic.mjs` | none; counted only when `Origin` is that business's domain; always 204 | `beaconHits` 60/min per IP |
 | GET | `/sites/<slug>/...` | `index.mjs` | none (client websites); declined businesses get 403 | none |
 | GET | `/<built asset>` | `index.mjs` | none; only non-HTML files from `dist/` (the app HTML is served at `/admin` only) | none |
 | GET | `/book/<code>` | `bookings-routes.mjs` | code | none in app |
