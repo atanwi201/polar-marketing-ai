@@ -35,10 +35,26 @@ export function ownOrigin(client, origin) {
   return Boolean(from) && [client.domain, client.websiteUrl].some((u) => u && host(u) === from);
 }
 
+/** The line a site hosted elsewhere needs so its visits are counted. */
+export const beaconTag = (base, client) => `<script>navigator.sendBeacon("${base.replace(/\/$/, "")}/api/hit/${client.siteSlug || client.id}")</script>`;
+
+/** Online bookings that came in through the website button, per period. */
+export function websiteBookings(items, clientId, at = Date.now()) {
+  const today = dayOf(at), mine = items.filter((b) => b.clientId === clientId && b.source === "website" && b.status !== "cancelled").map((b) => dayOf(Date.parse(b.createdAt)));
+  const count = (n) => mine.filter((d) => d > daysBefore(today, n) && d <= today).length;
+  return { today: count(1), week: count(7), month: count(30) };
+}
+
 /** Totals for today and the last 7 and 30 days, plus one row per day for the last 30 (oldest first). */
 export function trafficSummary(clientId, at = Date.now()) {
   const mine = db.traffic?.[clientId] ?? {}, today = dayOf(at);
-  const days = Array.from({ length: 30 }, (_, i) => { const day = daysBefore(today, 29 - i); return { day, views: mine[day]?.views ?? 0, visits: mine[day]?.visits ?? 0 }; });
-  const sum = (n) => days.slice(-n).reduce((t, d) => ({ views: t.views + d.views, visits: t.visits + d.visits }), { views: 0, visits: 0 });
-  return { today: sum(1), week: sum(7), month: sum(30), days, since: Object.keys(mine).sort()[0] ?? null };
+  const all = Array.from({ length: 60 }, (_, i) => { const day = daysBefore(today, 59 - i); return { day, views: mine[day]?.views ?? 0, visits: mine[day]?.visits ?? 0 }; });
+  const add = (rows) => rows.reduce((t, d) => ({ views: t.views + d.views, visits: t.visits + d.visits }), { views: 0, visits: 0 });
+  const since = Object.keys(mine).sort()[0] ?? null;
+  // The period before is only comparable when counting already covered all of it.
+  const before = (n) => (since && since <= all[60 - 2 * n].day ? add(all.slice(60 - 2 * n, 60 - n)) : null);
+  return {
+    today: add(all.slice(-1)), week: add(all.slice(-7)), month: add(all.slice(-30)),
+    before: { today: before(1), week: before(7), month: before(30) }, days: all.slice(-30), since,
+  };
 }

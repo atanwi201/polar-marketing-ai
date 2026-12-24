@@ -469,6 +469,25 @@ function SiteChat({ sc, act }: { sc: SClient; act: Act }) {
 
 const isHttpUrl = (v: string) => { try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname); } catch { return false; } };
 
+function Visits({ sc }: { sc: SClient }) {
+  const tr = sc.traffic;
+  return (
+    <div className="box stack-sm">
+      <span className="strong">Visits</span>
+      {tr?.since ? (
+        <span className="small">Today <strong>{tr.today.visits}</strong> · 7 days <strong>{tr.week.visits}</strong> · 30 days <strong>{tr.month.visits}</strong> visitors ({tr.month.views} page views), counting since {fmtDate(tr.since)}</span>
+      ) : <span className="small muted">No visits recorded yet.</span>}
+      {sc.beacon && (
+        <>
+          <span className="small muted">Their site has its own address. If it isn't served by this server, paste this line before &lt;/body&gt; on every page. The downloaded zip of an AI website with their domain already has it.</span>
+          <span className="mono small" style={{ wordBreak: "break-all" }}>{sc.beacon}</span>
+          <div className="row"><CopyButton text={sc.beacon} label="Copy script" /></div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Website({ sc, act }: { sc: SClient; act: Act }) {
   const [domain, setDomain] = useState(sc.domain ?? "");
   const [p, setP] = useState<Profile>(() => structuredClone(sc.profile ?? {}));
@@ -535,6 +554,7 @@ function Website({ sc, act }: { sc: SClient; act: Act }) {
     return (
       <div className="stack">
         {chooser}
+        <Visits sc={sc} />
         {url ? (
           <div className="box stack-sm">
             <div className="row wrap between">
@@ -558,6 +578,7 @@ function Website({ sc, act }: { sc: SClient; act: Act }) {
   return (
     <div className="stack">
       {chooser}
+      <Visits sc={sc} />
       <div className="box stack-sm">
         <div className="row wrap between">
           <span className="row wrap">

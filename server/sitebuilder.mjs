@@ -167,8 +167,8 @@ export async function installUploadedSite(client, buf) {
 }
 
 /** The live site as a zip Buffer. */
-export async function downloadSite(client) {
-  return zipSite(join(SITES_DIR, client.siteSlug || siteSlug(client)));
+export async function downloadSite(client, beacon = "") {
+  return zipSite(join(SITES_DIR, client.siteSlug || siteSlug(client)), beacon);
 }
 
 /** Retry every site whose wait is over. Called from the scheduler. */

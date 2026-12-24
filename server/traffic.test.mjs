@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "traffic-"));
-const { recordVisit, trafficSummary } = await import("./traffic.mjs");
+const { recordVisit, trafficSummary, websiteBookings } = await import("./traffic.mjs");
 
 const at = Date.parse("2026-12-24T12:00:00Z");
 const who = { ip: "203.0.113.5", agent: "Mozilla/5.0 (iPhone)" };
@@ -52,4 +52,13 @@ test("page hits on a client site reach their portal, without bots or the busines
   assert.equal(await beacon("https://www.demo.example"), 204);
   const view = await (await fetch(`${base}/api/portal/tok123456789`)).json();
   assert.deepEqual(view.traffic.today, { views: 3, visits: 2 });
+});
+
+test("the period before is only shown when fully counted; bookings count website ones only", () => {
+  recordVisit("e", who, at - 8 * 864e5);
+  assert.equal(trafficSummary("e", at).before.week, null);
+  recordVisit("e", who, at - 20 * 864e5);
+  assert.deepEqual(trafficSummary("e", at).before.week, { views: 1, visits: 1 });
+  const b = (source, status = "confirmed") => ({ clientId: "e", source, status, createdAt: new Date(at).toISOString() });
+  assert.equal(websiteBookings([b("website"), b("link"), b("website", "cancelled")], "e", at).week, 1);
 });

@@ -708,8 +708,8 @@ output.xp-total{font-weight:700;display:flex;align-items:center;background:var(-
     <!-- Website -->
     <section data-view="web" hidden>
       <h1 class="page-h" id="webH"></h1>
-      <div class="card site" id="site"></div>
       <div class="card" id="traffic" hidden></div>
+      <div class="card site" id="site"></div>
       <div class="card" id="profileCard"></div>
       <div class="card codecard" id="codeCard" hidden></div>
     </section>
@@ -1147,7 +1147,7 @@ function renderHero(){
     <div class="pills">
     <button type="button" class="pill" data-view-go="posts">${icon("grid")}${esc(posts===1?t("sum_post1"):t("sum_posts").replace("{n}",posts))}</button>
     <button type="button" class="pill" data-view-go="videos">${icon("video")}${esc(vids===1?t("vid1"):t("vids").replace("{n}",vids))}</button>
-    <button type="button" class="pill" data-view-go="web">${site}</button>${quotaPill()}</div>`;
+    <button type="button" class="pill" data-view-go="web">${site}</button>${data.traffic&&data.traffic.week.visits?`<button type="button" class="pill" data-view-go="web">${esc(t("tfPill").replace("{n}",data.traffic.week.visits))}</button>`:""}${quotaPill()}</div>`;
   const el=$("#hero"); if(el.dataset.sig!==h){el.innerHTML=h;el.dataset.sig=h;}
   const np=data.posts.filter(p=>p.status==="generating").length+(data.videos||[]).filter(v=>v.status==="generating").length, pb=$("#nPostsBadge"); pb.hidden=!np; pb.textContent=np;
 }
@@ -1183,23 +1183,44 @@ function renderSite(){
   } else h=`${box("bad",icon("alert"))}<div><h3>${esc(t("failed"))}</h3><p class="muted">${esc(s.error||t("failedS"))}</p></div>`;
   if(el.dataset.sig!==h){el.innerHTML=h;el.dataset.sig=h; if(o||(s&&s.status==="ready")) showQr(el);}
 }
-// Visits to the website, counted by the server.
-let tfRange="week";
+// Website metrics, counted by the server. Numbers count up and bars grow when the card comes into view.
+let tfRange="week", tfPlay=true, tfSeen=false;
+const tfStill=matchMedia("(prefers-reduced-motion: reduce)");
 function renderTraffic(){
   const d=data.traffic, el=$("#traffic");
   el.hidden=!d||!(data.client.own||d.since||(data.client.site&&data.client.site.url));
   if(el.hidden) return;
-  const n=d[tfRange], days=d.days.slice(tfRange==="month"?-30:-7), max=Math.max(1,...days.map(x=>x.visits));
+  const n=d[tfRange], prev=d.before[tfRange], days=d.days.slice(tfRange==="month"?-30:-7), max=Math.max(1,...days.map(x=>x.visits));
   const date=x=>new Date(x+"T12:00:00").toLocaleDateString(lang==="es"?"es-ES":"en-GB",{day:"numeric",month:"short"});
   const tab=(k,l)=>`<button type="button" class="btn" data-range="${k}" aria-pressed="${k===tfRange}"${k===tfRange?' style="background:var(--ink);color:var(--card)"':""}>${esc(t(l))}</button>`;
-  const num=(v,l)=>`<div><div style="font:800 30px/1.1 var(--display)">${v}</div><div class="muted">${esc(t(l))}</div></div>`;
-  const h=`<h3>${esc(t("tfH"))}</h3><div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">${tab("today","tfToday")}${tab("week","tfWeek")}${tab("month","tfMonth")}</div>
-    <div style="display:flex;gap:28px;margin-bottom:12px">${num(n.visits,"tfVisits")}${num(n.views,"tfViews")}</div>
-    <div role="img" aria-label="${esc(days.map(x=>date(x.day)+": "+x.visits).join(", "))}" style="display:flex;align-items:flex-end;gap:3px;height:64px">${days.map(x=>`<div title="${esc(date(x.day))}: ${x.visits}" style="flex:1;border-radius:3px;background:var(--ink);opacity:${x.visits?".8":".15"};height:${Math.max(4,Math.round(x.visits/max*100))}%"></div>`).join("")}</div>
-    <p class="muted" style="font-size:13px;margin-top:10px">${esc(d.since?t("tfSince").replace("{x}",date(d.since)):t("tfNone"))}</p>`;
+  const num=(v,l,big)=>`<div><div data-count="${v}" style="font:800 ${big?56:30}px/1.05 var(--display)">${v}</div><div class="muted">${esc(t(l))}</div></div>`;
+  let trend="";
+  if(prev&&prev.visits){ const p=Math.round((n.visits-prev.visits)/prev.visits*100);
+    trend=`<p style="margin:8px 0 0;font-weight:700;color:var(--${p<0?"bad":"ok"})">${p>0?"▲ +":p<0?"▼ ":""}${p}% <span class="muted" style="font-weight:400">${esc(t("tfVs"))}</span></p>`; }
+  const booked=d.bookings[tfRange];
+  const best=days.reduce((a,x)=>x.visits>a.visits?x:a,days[0]);
+  const h=`<h3>${esc(t("tfH"))}</h3><div style="display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap">${tab("today","tfToday")}${tab("week","tfWeek")}${tab("month","tfMonth")}</div>
+    ${num(n.visits,"tfVisits",true)}${trend}
+    <div style="display:flex;gap:28px;margin:14px 0;flex-wrap:wrap">${num(n.views,"tfViews")}${booked?num(booked,"tfBooked"):""}</div>
+    <div role="img" aria-label="${esc(days.map(x=>date(x.day)+": "+x.visits).join(", "))}" style="display:flex;align-items:flex-end;gap:3px;height:96px">${days.map((x,i)=>`<div data-bar title="${esc(date(x.day))}: ${x.visits}" style="flex:1;border-radius:4px;transform-origin:bottom;background:var(--${x.visits?"ok":"ink"});opacity:${x.visits?"1":".12"};height:${Math.max(4,Math.round(x.visits/max*100))}%"></div>`).join("")}</div>
+    <p class="muted" style="font-size:13px;margin-top:10px">${best.visits?esc(t("tfBest").replace("{x}",date(best.day)).replace("{n}",best.visits))+"<br>":""}${esc(d.since?t("tfSince").replace("{x}",date(d.since)):t("tfNone"))}</p>`;
   if(el.dataset.sig!==h){el.innerHTML=h;el.dataset.sig=h;}
+  if(tfPlay&&tfSeen) playTraffic();
 }
-$("#traffic").addEventListener("click",e=>{ const b=e.target.closest("[data-range]"); if(b){ tfRange=b.dataset.range; renderTraffic(); } });
+function playTraffic(){
+  tfPlay=false;
+  if(tfStill.matches) return;
+  const el=$("#traffic");
+  el.querySelectorAll("[data-bar]").forEach((b,i,all)=>b.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:600,delay:i*(400/all.length),easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+  el.querySelectorAll("[data-count]").forEach(x=>{
+    const end=Number(x.dataset.count), t0=performance.now();
+    const step=now=>{ const k=Math.min(1,(now-t0)/900); x.textContent=Math.round(end*(1-Math.pow(1-k,3))); if(k<1&&x.isConnected) requestAnimationFrame(step); };
+    x.textContent="0"; requestAnimationFrame(step);
+  });
+}
+// Replays each time the card comes back on screen (another tab, or scrolled away and back).
+new IntersectionObserver(([e])=>{ tfSeen=e.isIntersecting; if(!tfSeen) tfPlay=true; else if(tfPlay&&data&&data.traffic) playTraffic(); }).observe($("#traffic"));
+$("#traffic").addEventListener("click",e=>{ const b=e.target.closest("[data-range]"); if(b){ tfRange=b.dataset.range; tfPlay=true; renderTraffic(); } });
 // QR code of the website: loaded once, shown under the link, with a PNG to print.
 let qrData=null;
 async function showQr(el){
@@ -1643,7 +1664,7 @@ Object.assign(T.es,{
   l_st_live:"Activa", l_st_paused:"En pausa", l_st_draft:"Borrador", l_golive:"Activar tarjeta", l_pause:"Pausar", l_resume:"Reanudar",
   l_draftNote:"Tu tarjeta todavía no está abierta. Actívala para que tus clientes puedan unirse.", l_pausedNote:"Tarjeta en pausa: nadie puede unirse ni sumar hasta que la reanudes.",
   l_cap:"Así la verán tus clientes", l_editDesign:"Editar diseño", l_rules:"Reglas y premios",
-  tfH:"Visitas a tu web", tfToday:"Hoy", tfWeek:"7 días", tfMonth:"30 días", tfVisits:"Visitantes por día, sumados", tfViews:"Páginas vistas", tfSince:"Contando desde el {x}", tfNone:"Aún no hay visitas registradas",
+  tfH:"Visitas a tu web", tfToday:"Hoy", tfWeek:"7 días", tfMonth:"30 días", tfVisits:"Visitantes en tu web", tfVs:"frente al periodo anterior", tfBooked:"Reservas desde tu web", tfBest:"Mejor día: {x}, con {n}", tfPill:"{n} visitas esta semana", tfViews:"Páginas vistas", tfSince:"Contando desde el {x}", tfNone:"Aún no hay visitas registradas",
   l_s_cust:"Clientes", l_s_visits:"Visitas este mes", l_s_rew:"Premios canjeados",
   l_share_h:"Consigue clientes", l_join_h:"Enlace para unirse", l_join_p:"Compártelo o imprime el QR para el mostrador. Quien lo abra tiene su tarjeta en 10 segundos.",
   l_copy:"Copiar", l_qrdl:"Descargar QR para imprimir (PNG)", l_wa:"Enviar por WhatsApp", l_wa_msg:"Únete a la tarjeta de fidelidad de {biz} y gana premios: {url}",
@@ -1681,7 +1702,7 @@ Object.assign(T.en,{
   l_st_live:"Live", l_st_paused:"Paused", l_st_draft:"Draft", l_golive:"Go live", l_pause:"Pause", l_resume:"Resume",
   l_draftNote:"Your card isn't open yet. Go live so customers can join.", l_pausedNote:"Card paused: nobody can join or earn until you resume it.",
   l_cap:"This is how customers will see it", l_editDesign:"Edit design", l_rules:"Rules and rewards",
-  tfH:"Visits to your website", tfToday:"Today", tfWeek:"7 days", tfMonth:"30 days", tfVisits:"Daily visitors, added up", tfViews:"Page views", tfSince:"Counting since {x}", tfNone:"No visits recorded yet",
+  tfH:"Visits to your website", tfToday:"Today", tfWeek:"7 days", tfMonth:"30 days", tfVisits:"Visitors to your website", tfVs:"vs the period before", tfBooked:"Bookings from your website", tfBest:"Best day: {x}, with {n}", tfPill:"{n} visits this week", tfViews:"Page views", tfSince:"Counting since {x}", tfNone:"No visits recorded yet",
   l_s_cust:"Customers", l_s_visits:"Visits this month", l_s_rew:"Rewards redeemed",
   l_share_h:"Get customers", l_join_h:"Join link", l_join_p:"Share it or print the QR for your counter. Anyone who opens it has their card in 10 seconds.",
   l_copy:"Copy", l_qrdl:"Download print-ready QR (PNG)", l_wa:"Share on WhatsApp", l_wa_msg:"Join the {biz} loyalty card and earn rewards: {url}",

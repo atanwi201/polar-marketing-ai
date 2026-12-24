@@ -36,9 +36,15 @@ async function walk(dir, base = "") {
 }
 
 /** The site folder as one zip (Buffer). */
-export async function zipSite(dir) {
+export async function zipSite(dir, beacon = "") {
   const files = await walk(dir);
   if (!Object.keys(files).length) throw new Error("There is no site to download yet");
+  // A copy hosted elsewhere reports its visits back; the files on this server are not changed.
+  if (beacon) for (const [name, bytes] of Object.entries(files)) {
+    if (!name.endsWith(".html")) continue;
+    const html = new TextDecoder().decode(bytes);
+    if (!html.includes("/api/hit/")) files[name] = new TextEncoder().encode(html.includes("</body>") ? html.replace("</body>", () => `${beacon}</body>`) : html + beacon);
+  }
   return Buffer.from(zipSync(files, { level: 6 }));
 }
 

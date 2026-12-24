@@ -30,7 +30,7 @@ const { qrPng, qrSvg } = await import("./qr.mjs");
 const { editSite, undoSite, versionCount } = await import("./siteedit.mjs");
 const { approval, isApproved, blockReason, usage, DEFAULT_WEEKLY } = await import("./limits.mjs");
 const { cleanOffer, publicOffer } = await import("./offer.mjs");
-const { recordVisit, trafficSummary, ownOrigin } = await import("./traffic.mjs");
+const { recordVisit, trafficSummary, ownOrigin, beaconTag, websiteBookings } = await import("./traffic.mjs");
 const { declinedClientFor, declinedPage, declinedBody } = await import("./declined.mjs");
 const { legalPage } = await import("./legal.mjs");
 const { shareItem, checkAccounts, connections, maskAccounts, mergeAccounts, publicUrl, isPublic, TARGETS } = await import("./social.mjs");
@@ -224,7 +224,8 @@ const VIDEO_EDITS = { captions: 2200, title: 100, description: 4900, endCta: 60 
 const base = (req) => publicUrl() || `http://${req.headers.host ?? `localhost:${PORT}`}`;
 
 /** Studio view of a client: secrets masked, plus which platforms are ready to post. */
-const studioClient = ({ sessions: _s, ...c }) => ({ ...c, accounts: maskAccounts(c.accounts), connections: connections(c), approvalStatus: approval(c), usage: usage(c) });
+const studioClient = ({ sessions: _s, ...c }) => ({ ...c, accounts: maskAccounts(c.accounts), connections: connections(c), approvalStatus: approval(c), usage: usage(c),
+  traffic: trafficSummary(c.id), beacon: ownWebsite(c) || /\./.test(c.domain ?? "") ? beaconTag(publicUrl() || `http://localhost:${PORT}`, c) : "" });
 
 /** Apply per-language text edits ({ captions: { es: "..." } }) with length limits. */
 function applyText(item, body, limits) {
@@ -264,7 +265,7 @@ const portalView = (c) => ({
   messages: portalMessages(c.id),
   profile: profileView(c),
   // Their own website is not served here, so there is nothing to count; same for a custom domain with no hits.
-  traffic: (ownWebsite(c) || /\./.test(c.domain ?? "")) && !db.traffic?.[c.id] ? null : trafficSummary(c.id),
+  traffic: (ownWebsite(c) || /\./.test(c.domain ?? "")) && !db.traffic?.[c.id] ? null : { ...trafficSummary(c.id), bookings: websiteBookings(bookings.bdb().items, c.id) },
   access: { approval: approval(c), ...usage(c) },
   videos: db.videos.filter((v) => v.clientId === c.id).map(({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey }) =>
     ({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey, error: status === "failed" ? "The video couldn't be made. Try again." : undefined })),
@@ -532,7 +533,7 @@ async function route(req, res, url) {
   }
   // Visit beacon for client sites hosted elsewhere. Public; always 204 so it tells a caller nothing.
   if (seg[0] === "api" && seg[1] === "hit" && seg[2] && req.method === "POST") {
-    const ip = clientIp(req), c = db.clients.find((x) => x.siteSlug === seg[2]);
+    const ip = clientIp(req), c = db.clients.find((x) => x.siteSlug === seg[2] || x.id === seg[2]);
     if (beaconHits.hit(ip) && c && approval(c) !== "declined" && ownOrigin(c, req.headers.origin)) recordVisit(c.id, { ip, agent: req.headers["user-agent"] });
     res.writeHead(204);
     return res.end();
@@ -664,7 +665,7 @@ async function route(req, res, url) {
       const c = db.clients.find((x) => x.id === oid);
       if (!c) return send(res, 404, { error: "Client not found" });
       try {
-        const zip = await downloadSite(c);
+        const zip = await downloadSite(c, /\./.test(c.domain ?? "") ? beaconTag(publicUrl() || `http://localhost:${PORT}`, c) : "");
         res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Content-Disposition": `attachment; filename="${(c.siteSlug || "website").replace(/[^\w.-]/g, "")}.zip"` });
         return res.end(zip);
       } catch (e) { return send(res, 404, { error: e.message }); }
