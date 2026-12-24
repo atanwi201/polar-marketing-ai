@@ -30,6 +30,7 @@ const { qrPng, qrSvg } = await import("./qr.mjs");
 const { editSite, undoSite, versionCount } = await import("./siteedit.mjs");
 const { approval, isApproved, blockReason, usage, DEFAULT_WEEKLY } = await import("./limits.mjs");
 const { cleanOffer, publicOffer } = await import("./offer.mjs");
+const { recordVisit, trafficSummary } = await import("./traffic.mjs");
 const { declinedClientFor, declinedPage, declinedBody } = await import("./declined.mjs");
 const { legalPage } = await import("./legal.mjs");
 const { shareItem, checkAccounts, connections, maskAccounts, mergeAccounts, publicUrl, isPublic, TARGETS } = await import("./social.mjs");
@@ -262,6 +263,8 @@ const portalView = (c) => ({
     ({ id, briefId, createdAt, status: status === "waiting" ? "generating" : status, captions, short, hashtags, cta, imageFile, concept, altText, shareKey, kind })),
   messages: portalMessages(c.id),
   profile: profileView(c),
+  // Their own website is not served here, so there is nothing to count; same for a custom domain with no hits.
+  traffic: ownWebsite(c) || (/\./.test(c.domain ?? "") && !db.traffic?.[c.id]) ? null : trafficSummary(c.id),
   access: { approval: approval(c), ...usage(c) },
   videos: db.videos.filter((v) => v.clientId === c.id).map(({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey }) =>
     ({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey, error: status === "failed" ? "The video couldn't be made. Try again." : undefined })),
@@ -602,7 +605,7 @@ async function route(req, res, url) {
     if (!kind && req.method === "GET") {
       const cap = await capabilities();
       return send(res, 200, {
-        ...db, settings: undefined, limits: { postsPerWeek: db.settings.limits?.postsPerWeek ?? DEFAULT_WEEKLY }, offer: db.settings.offer ?? null, clients: db.clients.map(studioClient), ai: aiSettingsView(), images: imageSettingsView(),
+        ...db, settings: undefined, traffic: undefined, limits: { postsPerWeek: db.settings.limits?.postsPerWeek ?? DEFAULT_WEEKLY }, offer: db.settings.offer ?? null, clients: db.clients.map(studioClient), ai: aiSettingsView(), images: imageSettingsView(),
         video: { ffmpeg: cap.ffmpeg && cap.canvas, voices: cap.voices, lengths: LENGTHS },
         public: { url: publicUrl(), reachable: isPublic() },
         apps: { x: !!(process.env.X_API_KEY && process.env.X_API_SECRET), youtube: !!(process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET) },
@@ -995,6 +998,11 @@ async function route(req, res, url) {
     const file = normalize(join(SITES_DIR, ...seg.slice(1), p.endsWith("/") ? "index.html" : ""));
     if (!file.startsWith(SITES_DIR + sep) || !isFile(file) || seg.slice(1).some((x) => x.startsWith("."))) return send(res, 404, { error: "not found" });
     res.writeHead(200, { "Content-Type": MIME[file.split(".").pop()] ?? (file.endsWith(".xml") ? "application/xml" : file.endsWith(".txt") ? "text/plain" : "application/octet-stream") });
+    // Count page views, but not the owner's or the business's own.
+    if (req.method === "GET" && file.endsWith(".html")) {
+      const c = db.clients.find((x) => x.siteSlug === seg[1]);
+      if (c && !(auth.hasPassword() && auth.isAdmin(req)) && !readCookie(req, CLIENT_COOKIE).startsWith(`${c.id}.`)) recordVisit(c.id, { ip: clientIp(req), agent: req.headers["user-agent"] });
+    }
     return res.end(readFileSync(file));
   }
 

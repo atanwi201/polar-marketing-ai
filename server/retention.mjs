@@ -48,6 +48,7 @@ export async function eraseClient(clientId, { sitesDir = process.env.SITES_DIR, 
   db.posts = db.posts.filter((x) => !mine(x));
   db.videos = db.videos.filter((x) => !mine(x));
   db.messages = db.messages.filter((x) => !mine(x));
+  if (db.traffic) delete db.traffic[clientId];
   const b = bookings.bdb(), e = expenses.edb();
   counts.bookings = b.items.filter(mine).length;
   counts.expenses = e.items.filter(mine).length;
