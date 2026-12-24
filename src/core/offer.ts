@@ -3,8 +3,8 @@
 import { useCollection, put, now } from "./store";
 import type { Client, Rec } from "./types";
 
-export type PaidPlanId = "basic" | "pro";
-export const PLAN_IDS: PaidPlanId[] = ["basic", "pro"];
+export type PaidPlanId = "basic" | "pro" | "free" | "web";
+export const PLAN_IDS: PaidPlanId[] = ["basic", "pro", "free", "web"];
 
 export interface PaidPlan {
   id: PaidPlanId;
@@ -38,6 +38,16 @@ export const DEFAULT_OFFER: Offer = {
       features: ["Everything in Básico", "5 AI posts a week", "2 short video ads a week (Reels, Shorts)", "Posts straight to Instagram, Facebook, X and YouTube"],
       postsPerWeek: 5, videosPerWeek: 2,
     },
+    free: {
+      id: "free", name: "Friends", price: 0, setup: 0, tagline: "Free, for people you know",
+      features: ["Website hosted by you", "2 AI posts a week, when they ask", "Client portal"],
+      postsPerWeek: 2, videosPerWeek: 0,
+    },
+    web: {
+      id: "web", name: "Web sencilla", price: 0, setup: 149, tagline: "A website, paid once, no monthly fee",
+      features: ["One-page website in their languages", "Yours to keep as a zip file", "Runs on Vercel, Render or any static host", "No posts, portal tools or updates"],
+      postsPerWeek: 0, videosPerWeek: 0,
+    },
   },
 };
 
@@ -53,6 +63,8 @@ export function mergeOffer(saved?: Partial<Offer>): Offer {
     plans: {
       basic: { ...DEFAULT_OFFER.plans.basic, ...saved?.plans?.basic, id: "basic" },
       pro: { ...DEFAULT_OFFER.plans.pro, ...saved?.plans?.pro, id: "pro" },
+      free: { ...DEFAULT_OFFER.plans.free, ...saved?.plans?.free, id: "free" },
+      web: { ...DEFAULT_OFFER.plans.web, ...saved?.plans?.web, id: "web" },
     },
   };
 }

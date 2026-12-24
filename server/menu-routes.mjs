@@ -8,9 +8,10 @@ import { db, save } from "./store.mjs";
 import { limiter } from "./auth.mjs";
 import { qrSvg, qrPng } from "./qr.mjs";
 import * as M from "./menu.mjs";
+import { recordVisit, dayOf } from "./traffic.mjs";
 import { menuPage, menuNotFoundPage } from "./menu-pages.mjs";
 
-export const limits = { manage: limiter(600, 60e3), ai: limiter(30, 3600e3), photo: limiter(120, 3600e3), read: limiter(300, 60e3) };
+export const limits = { manage: limiter(600, 60e3), ai: limiter(30, 3600e3), photo: limiter(120, 3600e3), like: limiter(60, 60e3), likeSame: limiter(10, 864e5), read: limiter(300, 60e3) };
 const hit = (lim, ip) => { if (lim.blocked(ip)) return false; lim.fail(ip); return true; };
 const str = (v, n = 200) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const ES = {
@@ -111,8 +112,18 @@ async function manage(req, res, url, rest, scopeClient, ctx) {
 }
 
 async function pub(req, res, url, seg, ctx) {
-  if (req.method !== "GET" && req.method !== "HEAD") return false;
   const ip = ctx.clientIp(req);
+  if (req.method === "POST" && seg[0] === "api" && seg[3] === "like" && seg.length === 4) {
+    const cfg = M.findByCode(seg[2]);
+    if (!cfg?.enabled || !M.clientOf(cfg)) return ctx.send(res, 404, { error: "Menu not found" }), true;
+    const b = await ctx.readBody(req, 2e3), item = str(b.item, 40);
+    // One phone keeps its own hearts; these limits only stop someone hammering the address.
+    if (!hit(limits.like, ip) || !hit(limits.likeSame, `${ip}|${cfg.code}|${item}`)) return ctx.send(res, 429, { error: "Too many tries. Please wait a few minutes." }), true;
+    const likes = M.likeItem(cfg, item, b.like !== false, dayOf());
+    await save();
+    return ctx.send(res, 200, { likes }), true;
+  }
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
   const json = seg[0] === "api";
   const page = (code, body) => { res.writeHead(code, htmlHeaders); res.end(body); return true; };
   if (!hit(limits.read, ip)) return json ? (ctx.send(res, 429, { error: "Too many tries. Please wait a few minutes." }), true) : page(429, menuNotFoundPage());
@@ -141,6 +152,7 @@ async function pub(req, res, url, seg, ctx) {
   if (rest.length === 0) {
     const view = M.publicView(cfg, client, want);
     if (json) return ctx.send(res, 200, view), true;
+    if (req.method === "GET" && !ctx.isOwner?.(req, client.id)) recordVisit(`menu:${client.id}`, { ip, agent: req.headers["user-agent"], lang: req.headers["accept-language"] });
     res.writeHead(200, htmlHeaders);
     res.end(req.method === "HEAD" ? undefined : menuPage({ view, client, code }));
     return true;

@@ -147,6 +147,17 @@ export async function removeClientData(clientId) {
 export const pick = (m, lang, def) => m?.[lang] || m?.[def] || m?.[LANGS.find((l) => m?.[l])] || "";
 export const itemAvailable = (i) => i.available !== false;
 /** Does the business have a live menu worth linking to? (enabled and at least one available item) */
+/** A heart on a dish (or taking it back). Totals per dish and per day; nothing about who. */
+export function likeItem(cfg, itemId, like, day) {
+  if (!cfg.categories.some((c) => c.items.some((i) => i.id === itemId && itemAvailable(i)))) throw new MenuError("Menu not found", 404);
+  const likes = (cfg.likes ??= {}), days = (cfg.likeDays ??= {});
+  likes[itemId] = Math.max(0, (likes[itemId] ?? 0) + (like ? 1 : -1));
+  days[day] = Math.max(0, (days[day] ?? 0) + (like ? 1 : -1));
+  return likes[itemId];
+}
+/** The most liked dishes that can still be ordered. */
+export const topLiked = (items, n = 5) => items.filter((i) => i.likes > 0).sort((a, b) => b.likes - a.likes).slice(0, n);
+
 export const hasLiveMenu = (cfg) => !!cfg?.enabled && cfg.categories.some((c) => c.items.some(itemAvailable));
 export const wantedLang = (cfg, l) => (cfg.languages.includes(l) ? l : cfg.languages[0]);
 
@@ -155,7 +166,7 @@ export function publicView(cfg, client, lang) {
   const l = wantedLang(cfg, lang), def = cfg.languages[0];
   const categories = cfg.categories.map((c) => ({
     id: c.id, name: pick(c.name, l, def),
-    items: c.items.filter(itemAvailable).map((i) => ({ id: i.id, name: pick(i.name, l, def), description: pick(i.description, l, def), priceCents: i.priceCents, allergens: i.allergens, photo: i.photo })),
+    items: c.items.filter(itemAvailable).map((i) => ({ likes: cfg.likes?.[i.id] ?? 0, id: i.id, name: pick(i.name, l, def), description: pick(i.description, l, def), priceCents: i.priceCents, allergens: i.allergens, photo: i.photo })),
   })).filter((c) => c.items.length);
   return { business: { name: client?.name ?? "" }, lang: l, languages: cfg.languages, currency: cfg.currency, categories };
 }

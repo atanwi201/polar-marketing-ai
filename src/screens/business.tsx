@@ -8,7 +8,7 @@ import { useOffer } from "../core/offer";
 import { STAGE_LABEL, planLabel, clientMonthly, trialDaysLeft, withIgic } from "../core/biz";
 import { eur, TOWNS } from "../core/plans";
 import { syncFromStudio, pushPlanToStudio } from "../core/studio-sync";
-import { call, apiOrigin, mediaUrl, siteUrl, downscale, type StudioData, type SClient, type Message, type Act, type Profile, type Service } from "./studio-api";
+import { call, apiOrigin, mediaUrl, siteUrl, downscale, type StudioData, type SClient, type Message, type Act, type Profile, type Service, downloadSiteZip } from "./studio-api";
 import { FeedTab, AccountsEditor, SiteQrCard } from "./studio";
 import { VideosTab } from "./studio-videos";
 import { LoyaltyPanel } from "./loyalty";
@@ -565,6 +565,12 @@ function Website({ sc, act }: { sc: SClient; act: Act }) {
               </span>
             </div>
             <SiteQrCard client={sc} />
+            {sc.snippet && (
+              <>
+                <span className="small muted">Menu and booking buttons for their website: paste this before &lt;/body&gt;. The business doesn't see this code.</span>
+                <div className="row"><CopyButton text={sc.snippet} label="Copy buttons code" /></div>
+              </>
+            )}
           </div>
         ) : <Empty>Add their website address above and press Save.</Empty>}
         <p className="small muted" style={{ margin: 0 }}>
@@ -601,6 +607,7 @@ function Website({ sc, act }: { sc: SClient; act: Act }) {
         <div className="row wrap">
           <Button small disabled={site?.status === "building"} onClick={() => void act("POST", `/clients/${sc.id}/site`, {}, "Updating the website with the same design")}>Update website</Button>
           <Button small kind="ghost" disabled={site?.status === "building"} onClick={() => void act("POST", `/clients/${sc.id}/site`, { newDesign: true }, "The AI is designing a new website")}>New AI design</Button>
+          {site?.status === "ready" && <Button small kind="ghost" onClick={() => void downloadSiteZip(sc.id, sc.name).catch((e: Error) => toast(e.message))}>Download zip</Button>}
         </div>
       </div>
 

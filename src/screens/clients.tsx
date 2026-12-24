@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Page, Card, Button, Badge, Table, Tabs, Modal, Field, Input, TextArea, Select, LangPicker, ConfirmButton, Stats, Stat, Empty, fmtDate, toast, type Tone } from "../core/ui";
 import { useCollection, put, remove, uid, now, today } from "../core/store";
 import { withIgic, STAGE_LABEL, clientMonthly, monthlyIncome, planLabel, trialDaysLeft } from "../core/biz";
-import { useOffer, PLAN_IDS, type Offer } from "../core/offer";
+import { useOffer, PLAN_IDS, type Offer, type PaidPlanId } from "../core/offer";
 import { TOWNS, eur } from "../core/plans";
 import { pushPlanToStudio, useStudio } from "../core/studio-sync";
 import { navigate } from "../core/nav";
@@ -148,17 +148,17 @@ function ClientEditor({ client, offer, onClose }: { client: Client; offer: Offer
 
 /** Status and plan: lead, free trial, one of the two paid plans, or left; plus a custom price for this business. */
 export function PlanPicker({ c, offer, onChange }: { c: Client; offer: Offer; onChange: (patch: Partial<Client>) => void }) {
-  type Choice = "lead" | "trial" | "basic" | "pro" | "churned";
+  type Choice = "lead" | "trial" | PaidPlanId | "churned";
   const current: Choice = c.stage === "paid" && c.plan ? c.plan : c.stage === "pilot" ? "trial" : c.stage === "churned" ? "churned" : "lead";
   const pick = (v: Choice) => {
-    if (v === "basic" || v === "pro") onChange({ stage: "paid", plan: v, planSince: c.stage === "paid" && c.plan ? c.planSince : today(), customPrice: c.plan === v ? c.customPrice : undefined });
+    if ((PLAN_IDS as string[]).includes(v)) onChange({ stage: "paid", plan: v as PaidPlanId, planSince: c.stage === "paid" && c.plan ? c.planSince : today(), customPrice: c.plan === v ? c.customPrice : undefined });
     else if (v === "trial") onChange({ stage: "pilot", plan: c.plan ?? "basic", trialStart: c.stage === "pilot" ? c.trialStart : today() });
-    else onChange({ stage: v });
+    else onChange({ stage: v as "lead" | "churned" });
   };
   const options: { v: Choice; title: string; sub: string }[] = [
     { v: "lead", title: "Lead", sub: "Not using it yet" },
     { v: "trial", title: "Free trial", sub: `${offer.trialDays} days, no charge` },
-    ...PLAN_IDS.map((id) => ({ v: id as Choice, title: offer.plans[id].name, sub: `${eur(offer.plans[id].price)} a month` })),
+    ...PLAN_IDS.map((id) => ({ v: id as Choice, title: offer.plans[id].name, sub: id === "web" ? `${eur(offer.plans[id].setup)} once` : id === "free" ? "No charge" : `${eur(offer.plans[id].price)} a month` })),
     { v: "churned", title: "Left", sub: "No longer a client" },
   ];
   const listPrice = c.plan ? offer.plans[c.plan].price : 0;

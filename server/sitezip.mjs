@@ -1,5 +1,7 @@
 // A client's website as a zip: download the folder, or upload a new one to replace it. Uploads are checked
 // file by file (safe paths, known file types, size limits) before anything touches the live site.
+import { injectBookingCta } from "./bookings-links.mjs";
+import { injectMenuCta } from "./menu-links.mjs";
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { join, dirname, posix } from "node:path";
 import { zipSync, Unzip, UnzipInflate, UnzipPassThrough } from "fflate";
@@ -45,6 +47,39 @@ export async function zipSite(dir, beacon = "") {
     const html = new TextDecoder().decode(bytes);
     if (!html.includes("/api/hit/")) files[name] = new TextEncoder().encode(html.includes("</body>") ? html.replace("</body>", () => `${beacon}</body>`) : html + beacon);
   }
+  return Buffer.from(zipSync(files, { level: 6 }));
+}
+
+/**
+ * A copy of a built site that needs nothing from this server: no booking or menu buttons, no visit counter,
+ * no addresses pointing back here, plus the settings files static hosts read.
+ */
+export async function zipStandalone(dir, { hosted = "" } = {}) {
+  const files = await walk(dir);
+  if (!Object.keys(files).length) throw new Error("There is no site to download yet");
+  // Without a domain of their own the pages point at this server: make those addresses relative to wherever they land.
+  if (hosted) for (const name of ["sitemap.xml", "robots.txt"]) delete files[name];
+  delete files["site.json"];
+  for (const [name, bytes] of Object.entries(files)) {
+    if (!name.endsWith(".html")) continue;
+    let html = injectMenuCta(injectBookingCta(new TextDecoder().decode(bytes), {}), {});
+    html = html.replace(/<script>navigator\.sendBeacon\([^<]*<\/script>/g, "");
+    if (hosted) html = html.replaceAll(`${hosted}/`, "/").replaceAll(hosted, "/");
+    files[name] = new TextEncoder().encode(html);
+  }
+  const text = (s) => new TextEncoder().encode(s);
+  files["vercel.json"] = text('{ "trailingSlash": true }\n');
+  files["render.yaml"] = text("services:\n  - type: web\n    runtime: static\n    name: website\n    staticPublishPath: .\n");
+  files["README.md"] = text(`# Your website
+
+Plain files: no server, database or monthly fee from us.
+
+- Vercel: unzip, open a terminal in the folder and run: npx vercel --prod
+- Render: put the folder in a GitHub repository, then New > Static Site. Publish directory: .
+- Any other host: upload everything, keeping the folders.
+
+The hosting company's own terms and prices apply.
+`);
   return Buffer.from(zipSync(files, { level: 6 }));
 }
 

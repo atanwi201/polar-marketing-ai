@@ -6,7 +6,7 @@
 import { mkdir, writeFile, rm, rename } from "node:fs/promises";
 import { join, dirname, basename } from "node:path";
 import { db, save, now } from "./store.mjs";
-import { readSiteZip, writeSiteFiles, zipSite } from "./sitezip.mjs";
+import { readSiteZip, writeSiteFiles, zipSite, zipStandalone } from "./sitezip.mjs";
 import { referenceBlock } from "./reference.mjs";
 import { aiKey, withClientAi } from "./openrouter.mjs";
 import { buildAiSite, prepareAssets } from "./aisite.mjs";
@@ -168,7 +168,10 @@ export async function installUploadedSite(client, buf) {
 
 /** The live site as a zip Buffer. */
 export async function downloadSite(client, beacon = "") {
-  return zipSite(join(SITES_DIR, client.siteSlug || siteSlug(client)), beacon);
+  const dir = join(SITES_DIR, client.siteSlug || siteSlug(client));
+  if (client.plan !== "web") return zipSite(dir, beacon);
+  const base = siteBase({ ...client, siteSlug: client.siteSlug || siteSlug(client) });
+  return zipStandalone(dir, { hosted: /\./.test(client.domain ?? "") ? "" : base });
 }
 
 /** Retry every site whose wait is over. Called from the scheduler. */

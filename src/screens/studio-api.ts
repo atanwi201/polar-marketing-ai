@@ -23,7 +23,7 @@ export interface SiteChatMessage { id: string; role: "owner" | "ai"; text: strin
 export interface Totals { views: number; visits: number }
 export interface Traffic { today: Totals; week: Totals; month: Totals; since: string | null }
 export interface SClient {
-  traffic?: Traffic; beacon?: string;
+  traffic?: Traffic; beacon?: string; snippet?: string;
   id: string; token: string; code?: string; name: string; kind: string; town: string; phone: string; email: string; domain: string;
   offer: string; hours: string; tone: string; languages: string[]; platforms: string[]; autopilot: boolean;
   postsPerWeek: number; autoPublish: boolean; webhookUrl: string; siteSlug?: string; site?: Site; createdAt: string;
@@ -32,7 +32,7 @@ export interface SClient {
   approvalStatus?: "approved" | "pending" | "declined"; approval?: { status: string; at: string };
   usage?: { used: number; cap: number; custom: boolean; nextFreeAt: string | null }; postCap?: number;
   siteChat?: SiteChatMessage[]; siteEdit?: { status: "working" | "idle"; step?: string }; siteVersions?: number;
-  plan?: "basic" | "pro" | ""; customPrice?: number | null; profile?: Profile; logoFile?: string; photos?: { file: string; description?: string }[]; marketingConsent?: boolean | { at: string; source: string };
+  plan?: "basic" | "pro" | "free" | "web" | ""; customPrice?: number | null; profile?: Profile; logoFile?: string; photos?: { file: string; description?: string }[]; marketingConsent?: boolean | { at: string; source: string };
 }
 export interface Brief { id: string; clientId: string; text: string; createdAt: string; imageFile?: string; imageDescription?: string; archived?: boolean }
 export type PostStatus = "generating" | "waiting" | "ready" | "published" | "failed";

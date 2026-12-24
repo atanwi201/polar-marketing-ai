@@ -1,6 +1,6 @@
 // Public digital menu page (/menu/<code>): mobile-first, rendered fully on the server (no script needed),
 // in the business's own look (logo, name, colours, style). Language switcher, category jump bar, allergen icons + legend.
-import { ALLERGENS } from "./menu.mjs";
+import { ALLERGENS, topLiked } from "./menu.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v ?? "") ? v : d);
@@ -25,10 +25,10 @@ export const ALLERGEN_NAMES = {
   fr: { gluten: "Gluten", crustaceans: "Crustacés", eggs: "Œufs", fish: "Poisson", peanuts: "Arachides", soy: "Soja", milk: "Lait", nuts: "Fruits à coque", celery: "Céleri", mustard: "Moutarde", sesame: "Sésame", sulphites: "Sulfites", lupin: "Lupin", molluscs: "Mollusques" },
 };
 const UI = {
-  es: { menu: "Carta", allergens: "Alérgenos", legend: "Leyenda de alérgenos", note: "Si tienes alguna alergia o intolerancia, díselo a nuestro personal antes de pedir.", empty: "La carta no está disponible ahora mismo.", language: "Idioma", cats: "Categorías", by: "Carta digital con Polar Marketing", notFound: "Carta no encontrada", notFoundText: "Este enlace no es válido o la carta no está activa." },
-  en: { menu: "Menu", allergens: "Allergens", legend: "Allergen key", note: "If you have an allergy or intolerance, please tell our staff before ordering.", empty: "The menu is not available right now.", language: "Language", cats: "Categories", by: "Digital menu by Polar Marketing", notFound: "Menu not found", notFoundText: "This link is not valid or the menu is not active." },
-  de: { menu: "Speisekarte", allergens: "Allergene", legend: "Allergen-Legende", note: "Bei Allergien oder Unverträglichkeiten sagen Sie es bitte unserem Personal vor der Bestellung.", empty: "Die Speisekarte ist derzeit nicht verfügbar.", language: "Sprache", cats: "Kategorien", by: "Digitale Karte von Polar Marketing", notFound: "Karte nicht gefunden", notFoundText: "Dieser Link ist ungültig oder die Karte ist nicht aktiv." },
-  fr: { menu: "Carte", allergens: "Allergènes", legend: "Légende des allergènes", note: "En cas d'allergie ou d'intolérance, prévenez notre équipe avant de commander.", empty: "La carte n'est pas disponible pour le moment.", language: "Langue", cats: "Catégories", by: "Carte numérique par Polar Marketing", notFound: "Carte introuvable", notFoundText: "Ce lien n'est pas valide ou la carte n'est pas active." },
+  es: { like: "Me gusta", top: "Lo más gustado", menu: "Carta", allergens: "Alérgenos", legend: "Leyenda de alérgenos", note: "Si tienes alguna alergia o intolerancia, díselo a nuestro personal antes de pedir.", empty: "La carta no está disponible ahora mismo.", language: "Idioma", cats: "Categorías", by: "Carta digital con Polar Marketing", notFound: "Carta no encontrada", notFoundText: "Este enlace no es válido o la carta no está activa." },
+  en: { like: "Like", top: "Most liked", menu: "Menu", allergens: "Allergens", legend: "Allergen key", note: "If you have an allergy or intolerance, please tell our staff before ordering.", empty: "The menu is not available right now.", language: "Language", cats: "Categories", by: "Digital menu by Polar Marketing", notFound: "Menu not found", notFoundText: "This link is not valid or the menu is not active." },
+  de: { like: "Gefällt mir", top: "Am beliebtesten", menu: "Speisekarte", allergens: "Allergene", legend: "Allergen-Legende", note: "Bei Allergien oder Unverträglichkeiten sagen Sie es bitte unserem Personal vor der Bestellung.", empty: "Die Speisekarte ist derzeit nicht verfügbar.", language: "Sprache", cats: "Kategorien", by: "Digitale Karte von Polar Marketing", notFound: "Karte nicht gefunden", notFoundText: "Dieser Link ist ungültig oder die Karte ist nicht aktiv." },
+  fr: { like: "J'aime", top: "Les plus aimés", menu: "Carte", allergens: "Allergènes", legend: "Légende des allergènes", note: "En cas d'allergie ou d'intolérance, prévenez notre équipe avant de commander.", empty: "La carte n'est pas disponible pour le moment.", language: "Langue", cats: "Catégories", by: "Carte numérique par Polar Marketing", notFound: "Carte introuvable", notFoundText: "Ce lien n'est pas valide ou la carte n'est pas active." },
 };
 const LANG_LABEL = { es: "Español", en: "English", de: "Deutsch", fr: "Français" };
 const LOCALE = { es: "es-ES", en: "en-GB", de: "de-DE", fr: "fr-FR" };
@@ -65,11 +65,14 @@ export function menuPage({ view, client = {}, code }) {
         <div class="tx">
           <div class="row"><h3>${esc(i.name)}</h3>${i.priceCents !== null ? `<span class="pr">${esc(money(i.priceCents, view.currency, lang))}</span>` : ""}</div>
           ${i.description ? `<p class="ds">${esc(i.description)}</p>` : ""}
+          <button type="button" class="lk" data-like="${esc(i.id)}" aria-pressed="false" aria-label="${esc(`${t.like}: ${i.name}`)}" hidden><span aria-hidden="true">♥</span> <b data-n="${esc(i.id)}">${i.likes || ""}</b></button>
           ${i.allergens.length ? `<div class="al" aria-label="${esc(t.allergens)}">${i.allergens.map((a) => `<span class="ai" title="${esc(names[a])}" aria-label="${esc(names[a])}">${ICONS[a]}</span>`).join("")}</div>` : ""}
         </div>
       </li>`).join("")}
     </ul>
   </section>`).join("");
+  const best = topLiked(view.categories.flatMap((c) => c.items));
+  const liked = best.length ? `<section class="cat top-liked" aria-labelledby="top-h"><h2 id="top-h">${esc(t.top)}</h2><ol>${best.map((i) => `<li class="item"><span>${esc(i.name)}</span><span class="pr">♥ <b data-n="${esc(i.id)}">${i.likes}</b></span></li>`).join("")}</ol></section>` : "";
   const switcher = view.languages.length > 1
     ? `<nav class="lang" aria-label="${esc(t.language)}">${view.languages.map((l) => `<a href="/menu/${esc(code)}?l=${l}"${l === lang ? ' aria-current="true"' : ""} hreflang="${l}" lang="${l}">${esc(LANG_LABEL[l])}</a>`).join("")}</nav>` : "";
   const jump = view.categories.length > 1
@@ -109,6 +112,9 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .item h3{margin:0;font:700 17px/1.3 ${font.css};overflow-wrap:anywhere}
 .pr{flex:none;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .ds{margin:4px 0 0;color:var(--ink2);font-size:15px;line-height:1.4}
+.lk{margin-top:8px;min-width:64px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:18px;cursor:pointer}
+.lk b{font-size:14px}.lk[aria-pressed=true]{border-color:var(--accent);color:#e0245e}.lk:active{transform:scale(.96)}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}.top-liked .item{justify-content:space-between;align-items:center;font-weight:700}
 .al{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .ai{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1}
 .legend{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -131,10 +137,32 @@ footer{max-width:640px;margin:0 auto;padding:0 16px 32px;text-align:center;color
 </header>
 ${jump}
 <main>
+${liked}
 ${dishes || `<p class="empty">${esc(t.empty)}</p>`}
 ${used.length ? `<section class="legend" aria-labelledby="legend-h"><h2 id="legend-h">${esc(t.legend)}</h2><ul>${used.map((a) => `<li><span class="ai" aria-hidden="true">${ICONS[a]}</span>${esc(names[a])}</li>`).join("")}</ul><p>${esc(t.note)}</p></section>` : ""}
 </main>
 <footer>${esc(t.by)}</footer>
+<script>
+(function(){
+  var code=${JSON.stringify(String(code)).replace(/</g, "\\u003c")},key="likes-"+code,mine={};
+  try{mine=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+  document.querySelectorAll("[data-like]").forEach(function(btn){
+    var id=btn.getAttribute("data-like");
+    btn.hidden=false; btn.setAttribute("aria-pressed",mine[id]?"true":"false");
+    btn.addEventListener("click",function(){
+      var like=!mine[id]; btn.disabled=true;
+      fetch("/api/menu/"+code+"/like",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item:id,like:like})})
+        .then(function(r){if(!r.ok)throw 0;return r.json()})
+        .then(function(d){
+          if(like)mine[id]=1;else delete mine[id];
+          try{localStorage.setItem(key,JSON.stringify(mine))}catch(e){}
+          btn.setAttribute("aria-pressed",like?"true":"false");
+          document.querySelectorAll('[data-n="'+id+'"]').forEach(function(n){n.textContent=d.likes||""});
+        }).catch(function(){}).then(function(){btn.disabled=false});
+    });
+  });
+})();
+</script>
 </body>
 </html>`;
 }

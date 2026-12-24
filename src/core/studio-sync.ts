@@ -60,7 +60,7 @@ async function syncOffer(server: PublicOffer | null) {
     if (JSON.stringify(publicOffer(mergeOffer(saved))) !== JSON.stringify(server)) await publishOffer(mergeOffer(saved));
   } else if (server) {
     const d = DEFAULT_OFFER.plans;
-    await put<Offer>("settings", mergeOffer({ trialDays: server.trialDays, plans: { basic: { ...d.basic, ...server.plans.basic }, pro: { ...d.pro, ...server.plans.pro } }, id: "offer", createdAt: now() }));
+    await put<Offer>("settings", mergeOffer({ trialDays: server.trialDays, plans: { ...d, basic: { ...d.basic, ...server.plans.basic }, pro: { ...d.pro, ...server.plans.pro } }, id: "offer", createdAt: now() }));
   }
 }
 
@@ -87,7 +87,7 @@ export async function pushPlanToStudio(c: Client, offer: Offer) {
     id: c.studioId,
     plan: c.stage === "paid" && c.plan ? c.plan : "",
     customPrice: c.stage === "paid" ? c.customPrice ?? null : null,
-    autopilot: active,
+    autopilot: active && c.plan !== "free" && c.plan !== "web", // neither includes scheduled posts
     ...(p && active ? { postsPerWeek: p.postsPerWeek, videosPerWeek: p.videosPerWeek } : {}),
   });
 }

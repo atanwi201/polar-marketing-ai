@@ -4,6 +4,7 @@
 import { db } from "./store.mjs";
 
 const WEEK = 7 * 864e5;
+export const FREE_WEEKLY = 2;
 export const DEFAULT_WEEKLY = 7; // autopilot makes one a day
 const OWNER_REASONS = new Set(["owner"]);
 
@@ -13,7 +14,9 @@ export const isApproved = (c) => approval(c) === "approved";
 
 /** The weekly limit for this business: its own number, else the owner's default. */
 export function weeklyCap(c) {
+  if (c.plan === "web") return 0; // a one-off website: nothing that uses our computers
   if (Number.isInteger(c.postCap) && c.postCap >= 0) return c.postCap;
+  if (c.plan === "free") return FREE_WEEKLY;
   const d = db.settings?.limits?.postsPerWeek;
   return Number.isInteger(d) && d >= 0 ? d : DEFAULT_WEEKLY;
 }
@@ -43,6 +46,7 @@ export function blockReason(c) {
   const a = approval(c);
   if (a === "pending") return { status: 403, code: "pending", error: say(c, "Tu cuenta está pendiente de aprobación. Te avisaremos en cuanto esté activa.", "Your account is waiting for approval. We'll let you know as soon as it's active.") };
   if (a === "declined") return { status: 403, code: "declined", error: say(c, "Tu cuenta no está activa. Escríbenos si crees que es un error.", "Your account isn't active. Write to us if you think this is a mistake.") };
+  if (c.plan === "web") return { status: 403, code: "static", error: say(c, "Tu plan es solo la web. Escríbenos si quieres añadir publicaciones o cambios.", "Your plan is the website only. Write to us if you want posts or changes.") };
   const cap = weeklyCap(c), used = usedThisWeek(c);
   if (used >= cap) {
     const when = nextFreeAt(c);

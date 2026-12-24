@@ -30,7 +30,7 @@ const { qrPng, qrSvg } = await import("./qr.mjs");
 const { editSite, undoSite, versionCount } = await import("./siteedit.mjs");
 const { approval, isApproved, blockReason, usage, DEFAULT_WEEKLY } = await import("./limits.mjs");
 const { cleanOffer, publicOffer } = await import("./offer.mjs");
-const { recordVisit, trafficSummary, ownOrigin, beaconTag, websiteBookings } = await import("./traffic.mjs");
+const { recordVisit, trafficSummary, ownOrigin, beaconTag, websiteBookings, advancedStats, dayOf } = await import("./traffic.mjs");
 const { declinedClientFor, declinedPage, declinedBody } = await import("./declined.mjs");
 const { legalPage } = await import("./legal.mjs");
 const { shareItem, checkAccounts, connections, maskAccounts, mergeAccounts, publicUrl, isPublic, TARGETS } = await import("./social.mjs");
@@ -225,6 +225,7 @@ const base = (req) => publicUrl() || `http://${req.headers.host ?? `localhost:${
 
 /** Studio view of a client: secrets masked, plus which platforms are ready to post. */
 const studioClient = ({ sessions: _s, ...c }) => ({ ...c, accounts: maskAccounts(c.accounts), connections: connections(c), approvalStatus: approval(c), usage: usage(c),
+  snippet: ownSiteInfo(c, publicUrl() || `http://localhost:${PORT}`)?.snippet ?? "",
   traffic: trafficSummary(c.id), beacon: ownWebsite(c) || /\./.test(c.domain ?? "") ? beaconTag(publicUrl() || `http://localhost:${PORT}`, c) : "" });
 
 /** Apply per-language text edits ({ captions: { es: "..." } }) with length limits. */
@@ -255,7 +256,21 @@ async function deleteMedia(files) {
   for (const f of files.filter(Boolean)) await unlink(join(MEDIA_DIR, f)).catch(() => {});
 }
 const videoFiles = (v) => [...(v.scenes ?? []).map((s) => s.imageFile), ...Object.values(v.renders ?? {}).flatMap((r) => [r.file, r.cover])];
-const publicClient = (c) => ({ websiteMode: ownWebsite(c) ? "own" : "ai", own: ownSiteInfo(c, publicUrl() || `http://localhost:${PORT}`), name: c.name, logoFile: c.logoFile ?? "", code: c.code, languages: c.languages, town: c.town, site: c.site ? { status: c.site.status === "waiting" ? "building" : c.site.status, step: c.site.step, url: c.site.url, kind: c.site.kind, builtAt: c.site.builtAt, error: c.site.status === "failed" ? "The website couldn't be built yet. We'll retry." : undefined } : null });
+// Digital menu figures for the portal; null when the business has no menu switched on.
+function menuStats(c) {
+  const cfg = menuData.findConfig(c.id);
+  if (!cfg?.enabled) return null;
+  const v = trafficSummary(`menu:${c.id}`);
+  const likes = (n) => { const from = dayOf(Date.now() - (n - 1) * 864e5); return Object.entries(cfg.likeDays ?? {}).filter(([d]) => d >= from).reduce((t, [, x]) => t + x, 0); };
+  const items = menuData.publicView(cfg, c, cfg.languages[0]).categories.flatMap((x) => x.items);
+  return {
+    views: { today: v.today.views, week: v.week.views, month: v.month.views },
+    likes: { today: likes(1), week: likes(7), month: likes(30) },
+    top: menuData.topLiked(items).map(({ name, likes: n }) => ({ name, likes: n })),
+  };
+}
+const ownLinks = (c) => { const { snippet: _code, ...links } = ownSiteInfo(c, publicUrl() || `http://localhost:${PORT}`) ?? {}; return links.url ? links : null; };
+const publicClient = (c) => ({ websiteMode: ownWebsite(c) ? "own" : "ai", own: ownLinks(c), name: c.name, logoFile: c.logoFile ?? "", code: c.code, languages: c.languages, town: c.town, site: c.site ? { status: c.site.status === "waiting" ? "building" : c.site.status, step: c.site.step, url: c.site.url, kind: c.site.kind, builtAt: c.site.builtAt, error: c.site.status === "failed" ? "The website couldn't be built yet. We'll retry." : undefined } : null });
 const str = (v, n = 200) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const portalView = (c) => ({
   client: publicClient(c),
@@ -265,7 +280,8 @@ const portalView = (c) => ({
   messages: portalMessages(c.id),
   profile: profileView(c),
   // Their own website is not served here, so there is nothing to count; same for a custom domain with no hits.
-  traffic: (ownWebsite(c) || /\./.test(c.domain ?? "")) && !db.traffic?.[c.id] ? null : { ...trafficSummary(c.id), bookings: websiteBookings(bookings.bdb().items, c.id) },
+  traffic: (ownWebsite(c) || /\./.test(c.domain ?? "")) && !db.traffic?.[c.id] ? null : { ...trafficSummary(c.id), bookings: websiteBookings(bookings.bdb().items, c.id), advanced: advancedStats(c.id) },
+  menuStats: menuStats(c),
   access: { approval: approval(c), ...usage(c) },
   videos: db.videos.filter((v) => v.clientId === c.id).map(({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey }) =>
     ({ id, createdAt, status, step, stepNote, progress, concept, captions, title, description, hashtags, renders, seconds, langs, shareKey, error: status === "failed" ? "The video couldn't be made. Try again." : undefined })),
@@ -287,7 +303,7 @@ bookings.setOnBookingChange((b, ev) => {
 });
 // NOTE: loyalty issuance (cards/stamps) for unapproved businesses is enforced in loyalty-routes.mjs, not here.
 const loyaltyCtx = {
-  send, readBody, saveUpload, isAdmin: (req) => auth.isAdmin(req), clientByToken: (t) => db.clients.find((x) => x.token === t), baseUrl: (req) => base(req), clientIp,
+  send, readBody, saveUpload, isAdmin: (req) => auth.isAdmin(req), isOwner: (req, id) => (auth.hasPassword() && auth.isAdmin(req)) || readCookie(req, CLIENT_COOKIE).startsWith(`${id}.`), clientByToken: (t) => db.clients.find((x) => x.token === t), baseUrl: (req) => base(req), clientIp,
   designProgram: async (program, opts) => {
     if (!loyaltyDesign?.designProgram) return {};
     return loyaltyDesign.designProgram(program, db.clients.find((c) => c.id === program.clientId) ?? {}, opts);
@@ -546,7 +562,7 @@ async function route(req, res, url) {
     const blocked = blockReason(c);
     const pendingOrDeclined = blocked && blocked.code !== "cap";
     if (blocked && ((seg[3] === "briefs" || seg[3] === "videos" || seg[5] === "again") && req.method === "POST")) return send(res, blocked.status, blocked);
-    if (pendingOrDeclined && (seg[3] === "messages" || seg[3] === "upload") && req.method === "POST") return send(res, blocked.status, blocked);
+    if (pendingOrDeclined && (seg[3] === "messages" || seg[3] === "upload" || (blocked.code === "static" && seg[3] === "profile")) && req.method === "POST") return send(res, blocked.status, blocked);
     if (seg[3] === "briefs" && req.method === "POST") {
       const recent = db.briefs.filter((b) => b.clientId === c.id && Date.now() - Date.parse(b.createdAt) < 864e5).length;
       if (recent >= 10) return send(res, 429, { error: "That's 10 requests today. Try again tomorrow." });
@@ -640,7 +656,7 @@ async function route(req, res, url) {
       c.videosPerWeek = Math.max(0, Math.min(7, Number(c.videosPerWeek) || 0));
       c.videoSeconds = LENGTHS.includes(Number(c.videoSeconds)) ? Number(c.videoSeconds) : 15;
       c.videoVoice = c.videoVoice === true;
-      if (!["basic", "pro"].includes(c.plan)) c.plan = "";
+      if (!["basic", "pro", "free", "web"].includes(c.plan)) c.plan = "";
       c.customPrice = Number.isFinite(Number(c.customPrice)) && c.customPrice !== null && c.customPrice !== "" ? Math.max(0, Number(c.customPrice)) : null;
       await save();
       if (body.buildSite || (isNew && c.offer)) void buildSite(c);
