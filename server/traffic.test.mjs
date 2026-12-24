@@ -82,15 +82,15 @@ test("a like on a dish shows on the menu and in the portal", async (t) => {
   t.after(() => child.kill());
   await waitReady(base, child);
   const like = (body) => fetch(`${base}/api/menu/abcdefgh/like`, { method: "POST", body: JSON.stringify(body) });
-  assert.deepEqual(await (await like({ item: "i2", like: true })).json(), { likes: 1 });
+  assert.deepEqual(await (await like({ item: "i2", like: true })).json(), { ok: true });
   assert.equal((await like({ item: "nope" })).status, 404);
   const html = await (await fetch(`${base}/menu/abcdefgh`, { headers: { "user-agent": "Mozilla/5.0" } })).text();
   assert.match(html, /Lo más gustado[\s\S]*Falafel/);
   new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]); // the inline script must parse
   const view = await (await fetch(`${base}/api/portal/tok123456789`)).json();
-  assert.equal(view.menuStats.likes.week, 1);
   assert.equal(view.menuStats.views.week, 1);
-  assert.deepEqual(view.menuStats.top, [{ name: "Falafel", likes: 1 }]);
+  assert.deepEqual(view.menuStats.top, ["Falafel"]);
+  assert.ok(!html.includes("data-n=") && !JSON.stringify(await (await fetch(`${base}/api/menu/abcdefgh`)).json()).includes("likes"));
 });
 
 test("a website-only zip needs nothing from this server", async () => {

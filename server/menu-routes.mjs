@@ -119,9 +119,9 @@ async function pub(req, res, url, seg, ctx) {
     const b = await ctx.readBody(req, 2e3), item = str(b.item, 40);
     // One phone keeps its own hearts; these limits only stop someone hammering the address.
     if (!hit(limits.like, ip) || !hit(limits.likeSame, `${ip}|${cfg.code}|${item}`)) return ctx.send(res, 429, { error: "Too many tries. Please wait a few minutes." }), true;
-    const likes = M.likeItem(cfg, item, b.like !== false, dayOf());
+    M.likeItem(cfg, item, b.like !== false, dayOf());
     await save();
-    return ctx.send(res, 200, { likes }), true;
+    return ctx.send(res, 200, { ok: true }), true; // counts are never sent out
   }
   if (req.method !== "GET" && req.method !== "HEAD") return false;
   const json = seg[0] === "api";
@@ -151,7 +151,7 @@ async function pub(req, res, url, seg, ctx) {
 
   if (rest.length === 0) {
     const view = M.publicView(cfg, client, want);
-    if (json) return ctx.send(res, 200, view), true;
+    if (json) return ctx.send(res, 200, { ...view, categories: view.categories.map((x) => ({ ...x, items: x.items.map(({ likes: _n, ...i }) => i) })) }), true;
     if (req.method === "GET" && !ctx.isOwner?.(req, client.id)) recordVisit(`menu:${client.id}`, { ip, agent: req.headers["user-agent"], lang: req.headers["accept-language"] });
     res.writeHead(200, htmlHeaders);
     res.end(req.method === "HEAD" ? undefined : menuPage({ view, client, code }));

@@ -65,14 +65,14 @@ export function menuPage({ view, client = {}, code }) {
         <div class="tx">
           <div class="row"><h3>${esc(i.name)}</h3>${i.priceCents !== null ? `<span class="pr">${esc(money(i.priceCents, view.currency, lang))}</span>` : ""}</div>
           ${i.description ? `<p class="ds">${esc(i.description)}</p>` : ""}
-          <button type="button" class="lk" data-like="${esc(i.id)}" aria-pressed="false" aria-label="${esc(`${t.like}: ${i.name}`)}" hidden><span aria-hidden="true">♥</span> <b data-n="${esc(i.id)}">${i.likes || ""}</b></button>
+          <button type="button" class="lk" data-like="${esc(i.id)}" aria-pressed="false" aria-label="${esc(`${t.like}: ${i.name}`)}" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 7-6.9l.4.4.4-.4a4.9 4.9 0 0 1 7 6.9Z"/></svg></button>
           ${i.allergens.length ? `<div class="al" aria-label="${esc(t.allergens)}">${i.allergens.map((a) => `<span class="ai" title="${esc(names[a])}" aria-label="${esc(names[a])}">${ICONS[a]}</span>`).join("")}</div>` : ""}
         </div>
       </li>`).join("")}
     </ul>
   </section>`).join("");
   const best = topLiked(view.categories.flatMap((c) => c.items));
-  const liked = best.length ? `<section class="cat top-liked" aria-labelledby="top-h"><h2 id="top-h">${esc(t.top)}</h2><ol>${best.map((i) => `<li class="item"><span>${esc(i.name)}</span><span class="pr">♥ <b data-n="${esc(i.id)}">${i.likes}</b></span></li>`).join("")}</ol></section>` : "";
+  const liked = best.length ? `<section class="cat top-liked" aria-labelledby="top-h"><h2 id="top-h">${esc(t.top)}</h2><ol>${best.map((i, n) => `<li class="item"><span class="rank">${n + 1}</span>${i.photo ? `<img class="th" src="${esc(i.photo)}" alt="" loading="lazy" decoding="async">` : ""}<span class="nm">${esc(i.name)}</span>${i.priceCents !== null ? `<span class="pr">${esc(money(i.priceCents, view.currency, lang))}</span>` : ""}</li>`).join("")}</ol></section>` : "";
   const switcher = view.languages.length > 1
     ? `<nav class="lang" aria-label="${esc(t.language)}">${view.languages.map((l) => `<a href="/menu/${esc(code)}?l=${l}"${l === lang ? ' aria-current="true"' : ""} hreflang="${l}" lang="${l}">${esc(LANG_LABEL[l])}</a>`).join("")}</nav>` : "";
   const jump = view.categories.length > 1
@@ -112,9 +112,11 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .item h3{margin:0;font:700 17px/1.3 ${font.css};overflow-wrap:anywhere}
 .pr{flex:none;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .ds{margin:4px 0 0;color:var(--ink2);font-size:15px;line-height:1.4}
-.lk{margin-top:8px;min-width:64px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font:inherit;font-size:18px;cursor:pointer}
-.lk b{font-size:14px}.lk[aria-pressed=true]{border-color:var(--accent);color:#e0245e}.lk:active{transform:scale(.96)}
-ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}.top-liked .item{justify-content:space-between;align-items:center;font-weight:700}
+.lk{margin-top:6px;margin-left:-10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink2);cursor:pointer}
+.lk[hidden]{display:none}.lk svg{fill:none;stroke:currentColor;stroke-width:1.8;transition:fill .2s,color .2s}.lk[aria-pressed=true]{color:var(--accent)}.lk[aria-pressed=true] svg{fill:currentColor}.lk:active{transform:scale(.92)}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}.top-liked .item{align-items:center;font-weight:700}
+.rank{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:${onColor(accent)};font-size:14px}
+.th{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}.nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .al{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .ai{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1}
 .legend{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -152,12 +154,11 @@ ${used.length ? `<section class="legend" aria-labelledby="legend-h"><h2 id="lege
     btn.addEventListener("click",function(){
       var like=!mine[id]; btn.disabled=true;
       fetch("/api/menu/"+code+"/like",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item:id,like:like})})
-        .then(function(r){if(!r.ok)throw 0;return r.json()})
-        .then(function(d){
+        .then(function(r){
+          if(!r.ok)throw 0;
           if(like)mine[id]=1;else delete mine[id];
           try{localStorage.setItem(key,JSON.stringify(mine))}catch(e){}
           btn.setAttribute("aria-pressed",like?"true":"false");
-          document.querySelectorAll('[data-n="'+id+'"]').forEach(function(n){n.textContent=d.likes||""});
         }).catch(function(){}).then(function(){btn.disabled=false});
     });
   });

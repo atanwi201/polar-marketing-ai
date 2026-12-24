@@ -261,12 +261,10 @@ function menuStats(c) {
   const cfg = menuData.findConfig(c.id);
   if (!cfg?.enabled) return null;
   const v = trafficSummary(`menu:${c.id}`);
-  const likes = (n) => { const from = dayOf(Date.now() - (n - 1) * 864e5); return Object.entries(cfg.likeDays ?? {}).filter(([d]) => d >= from).reduce((t, [, x]) => t + x, 0); };
   const items = menuData.publicView(cfg, c, cfg.languages[0]).categories.flatMap((x) => x.items);
   return {
     views: { today: v.today.views, week: v.week.views, month: v.month.views },
-    likes: { today: likes(1), week: likes(7), month: likes(30) },
-    top: menuData.topLiked(items).map(({ name, likes: n }) => ({ name, likes: n })),
+    top: menuData.topLiked(items).map(({ name }) => name), // ranked; no counts
   };
 }
 const ownLinks = (c) => { const { snippet: _code, ...links } = ownSiteInfo(c, publicUrl() || `http://localhost:${PORT}`) ?? {}; return links.url ? links : null; };
